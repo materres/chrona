@@ -192,13 +192,13 @@ private struct HistoryRowView: View {
                         if entry.status != .normal {
                             Image(systemName: entry.status.symbolName)
                                 .font(.caption2)
-                                .foregroundStyle(.blue)
+                                .foregroundStyle(Color.appDeepBlue)
                         }
 
                         if eval.hasWarnings {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .font(.caption2)
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(Color.appWarning)
                         }
 
                         if entry.punches.count > 4 {

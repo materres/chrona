@@ -205,7 +205,7 @@ struct BalanceView: View {
                 value: TimeFormatter.duration(summary.overtime100Minutes),
                 subtitle: "Sundays & holidays",
                 symbol: "star.circle.fill",
-                tint: .purple
+                tint: .appSecondaryAccent
             )
 
             MetricTile(
@@ -221,7 +221,7 @@ struct BalanceView: View {
                 value: "\(summary.toleranceAbsorbedDays)",
                 subtitle: "Art. 58 § 1º (5/10m)",
                 symbol: "checkmark.seal.fill",
-                tint: .blue
+                tint: .appAccent
             )
 
             if summary.nightClockMinutes > 0 {
@@ -230,7 +230,7 @@ struct BalanceView: View {
                     value: TimeFormatter.duration(summary.nightClockMinutes),
                     subtitle: "+\(TimeFormatter.duration(summary.nightReducedBonusMinutes)) bonus",
                     symbol: "moon.stars.fill",
-                    tint: .indigo
+                    tint: .appDeepBlue
                 )
             }
 
@@ -240,7 +240,7 @@ struct BalanceView: View {
                     value: "\(summary.alertDaysCount)",
                     subtitle: "Art. 71 / 59 / 66",
                     symbol: "exclamationmark.triangle.fill",
-                    tint: .orange
+                    tint: .appWarning
                 )
             }
         }
@@ -297,7 +297,7 @@ struct BalanceView: View {
     }
 
     private func barColor(for eval: DailyEvaluation) -> Color {
-        if eval.hasWarnings { return .orange }
+        if eval.hasWarnings { return .appWarning }
         if eval.balanceMinutes > 0 { return .appPositive }
         if eval.balanceMinutes < 0 { return .appNegative }
         return .appAccent

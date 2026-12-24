@@ -175,7 +175,7 @@ struct EntryEditorSheet: View {
                         LabeledContent("Night Bonus (Art. 73)") {
                             Text("+\(TimeFormatter.duration(eval.nightReducedBonusMinutes))")
                                 .monospacedDigit()
-                                .foregroundStyle(.indigo)
+                                .foregroundStyle(Color.appDeepBlue)
                         }
                     }
 
@@ -257,10 +257,10 @@ struct EntryEditorSheet: View {
                     if punch.wrappedValue.nextDay {
                         Text("+1d")
                             .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.indigo)
+                            .foregroundStyle(Color.appDeepBlue)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
-                            .background(Capsule().fill(Color.indigo.opacity(0.14)))
+                            .background(Capsule().fill(Color.appDeepBlue.opacity(0.14)))
                     }
                 }
             }
@@ -278,7 +278,7 @@ struct EntryEditorSheet: View {
             } label: {
                 Image(systemName: punch.wrappedValue.nextDay ? "moon.fill" : "moon")
                     .font(.caption)
-                    .foregroundStyle(punch.wrappedValue.nextDay ? .indigo : .secondary)
+                    .foregroundStyle(punch.wrappedValue.nextDay ? Color.appDeepBlue : .secondary)
                     .frame(width: 24, height: 24)
             }
             .buttonStyle(.borderless)

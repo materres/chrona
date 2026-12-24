@@ -1,5 +1,20 @@
 import SwiftUI
 
+private enum WatchPalette {
+    /// Luminous Cerulean matching Icon 6 (`#4EB4F0` for dark watchOS displays).
+    static let cerulean = Color(red: 0.306, green: 0.706, blue: 0.941)
+    /// Luminous Aqua-Teal matching Icon 6 (`#6EE0E3` for dark watchOS displays).
+    static let aquaTeal = Color(red: 0.431, green: 0.878, blue: 0.890)
+    /// Deep Slate Blue complementing the dial for final clock-out.
+    static let deepBlue = Color(red: 0.478, green: 0.659, blue: 0.890)
+    /// Fresh sea-emerald for positive balance / completed goal.
+    static let positive = Color(red: 0.235, green: 0.839, blue: 0.686)
+    /// Warm amber for breaks/paused.
+    static let warning = Color(red: 0.961, green: 0.620, blue: 0.043)
+    /// Crisp coral-red for deficit balance.
+    static let negative = Color(red: 0.973, green: 0.443, blue: 0.494)
+}
+
 struct ContentView: View {
     let store: WatchStore
     @State private var punchFeedback = 0
@@ -19,7 +34,7 @@ struct ContentView: View {
 
     private var balanceTint: Color {
         if store.totalBalanceMinutes == 0 { return .secondary }
-        return store.totalBalanceMinutes > 0 ? .green : .red
+        return store.totalBalanceMinutes > 0 ? WatchPalette.positive : WatchPalette.negative
     }
 
     private var quickPunchPage: some View {
@@ -50,12 +65,21 @@ struct ContentView: View {
 
                 ZStack {
                     Circle()
-                        .stroke(status.color.opacity(0.2), style: StrokeStyle(lineWidth: 7, lineCap: .round))
+                        .stroke(status.color.opacity(0.22), style: StrokeStyle(lineWidth: 7, lineCap: .round))
 
                     Circle()
                         .trim(from: 0, to: progress)
                         .stroke(
-                            progress >= 1 ? Color.green : status.color,
+                            AngularGradient(
+                                colors: progress >= 1
+                                    ? [WatchPalette.aquaTeal, WatchPalette.positive]
+                                    : (store.isClockedIn
+                                        ? [WatchPalette.cerulean, WatchPalette.aquaTeal]
+                                        : [status.color.opacity(0.8), status.color]),
+                                center: .center,
+                                startAngle: .degrees(0),
+                                endAngle: .degrees(360 * max(progress, 0.01))
+                            ),
                             style: StrokeStyle(lineWidth: 7, lineCap: .round)
                         )
                         .rotationEffect(.degrees(-90))
@@ -143,7 +167,7 @@ struct ContentView: View {
                         HStack(spacing: 8) {
                             Image(systemName: slot.symbolName)
                                 .font(.caption)
-                                .foregroundStyle(slot.isClockIn ? Color.teal : Color.orange)
+                                .foregroundStyle(slot.isClockIn ? (index == 0 ? WatchPalette.cerulean : WatchPalette.aquaTeal) : WatchPalette.warning)
                                 .frame(width: 18)
                             Text(slot.title)
                                 .font(.caption.weight(.medium))
@@ -182,19 +206,19 @@ struct ContentView: View {
 
     private var statusBadge: (label: String, color: Color) {
         if store.isClockedIn {
-            return ("Working", Color(red: 0.0, green: 0.65, blue: 0.70))
+            return ("Working", WatchPalette.aquaTeal)
         }
         if store.isPaused {
-            return ("Paused", .orange)
+            return ("Paused", WatchPalette.warning)
         }
         return ("Ready", .secondary)
     }
 
     private func buttonTint(for slot: WatchSlotInfo) -> Color {
         if slot.isClockIn {
-            return slot.index == 0 ? Color(red: 0.0, green: 0.49, blue: 0.55) : .blue
+            return slot.index == 0 ? WatchPalette.cerulean : WatchPalette.aquaTeal
         } else {
-            return slot.index == 1 ? Color(red: 0.85, green: 0.45, blue: 0.0) : .indigo
+            return slot.index == 1 ? WatchPalette.warning : WatchPalette.deepBlue
         }
     }
 }

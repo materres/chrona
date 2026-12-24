@@ -44,9 +44,9 @@ struct CLTNoticeBanner: View {
 
     private var tint: Color {
         switch notice.severity {
-        case .info: .blue
-        case .warning: .orange
-        case .critical: .red
+        case .info: .appAccent
+        case .warning: .appWarning
+        case .critical: .appNegative
         }
     }
 
@@ -156,6 +156,7 @@ struct MetricTile: View {
 struct DayProgressRing: View {
     let progress: Double
     let tint: Color
+    var secondaryTint: Color? = nil
     var lineWidth: CGFloat = 12
     let centerLabel: String
     let centerSublabel: String
@@ -165,18 +166,20 @@ struct DayProgressRing: View {
     }
 
     var body: some View {
+        let endTint = secondaryTint ?? tint
+
         ZStack {
             Circle()
-                .stroke(tint.opacity(0.15), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(tint.opacity(0.16), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
 
             Circle()
                 .trim(from: 0, to: clamped)
                 .stroke(
                     AngularGradient(
-                        colors: [tint.opacity(0.75), tint],
+                        colors: secondaryTint != nil ? [tint, endTint] : [tint.opacity(0.75), tint],
                         center: .center,
                         startAngle: .degrees(0),
-                        endAngle: .degrees(360 * clamped)
+                        endAngle: .degrees(360 * max(clamped, 0.01))
                     ),
                     style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
                 )

@@ -150,7 +150,8 @@ struct TodayView: View {
 
                 DayProgressRing(
                     progress: progress,
-                    tint: progress >= 1 ? .appPositive : statusInfo.color,
+                    tint: progress >= 1 ? .appSecondaryAccent : statusInfo.color,
+                    secondaryTint: progress >= 1 ? .appPositive : (entry.isClockedInNow ? .appSecondaryAccent : nil),
                     lineWidth: 12,
                     centerLabel: "\(Int((min(progress, 9.99) * 100).rounded()))%",
                     centerSublabel: progress >= 1 ? "Goal met" : "Progress"
@@ -168,7 +169,7 @@ struct TodayView: View {
                         "Goal: \(TimeFormatter.duration($0.breakMinutes))"
                     } ?? "No minimum",
                     symbol: "cup.and.saucer.fill",
-                    tint: .orange
+                    tint: .appWarning
                 )
 
                 MetricTile(
@@ -357,14 +358,18 @@ struct TodayView: View {
                         )
                         let scheduled = scheduledMinutes(forIndex: index, total: sorted.count, in: window)
 
+                        let rowTint: Color = slot.isClockIn
+                            ? (index == 0 ? .appAccent : .appSecondaryAccent)
+                            : (index == sorted.count - 1 && entry.isComplete ? .appDeepBlue : .appWarning)
+
                         HStack(spacing: 12) {
                             Image(systemName: slot.symbolName)
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(slot.isClockIn ? Color.appAccent : .orange)
+                                .foregroundStyle(rowTint)
                                 .frame(width: 30, height: 30)
                                 .background(
                                     Circle()
-                                        .fill((slot.isClockIn ? Color.appAccent : Color.orange).opacity(0.14))
+                                        .fill(rowTint.opacity(0.14))
                                 )
 
                             VStack(alignment: .leading, spacing: 2) {
@@ -462,23 +467,23 @@ struct TodayView: View {
 
     private func statusDisplay(for entry: WorkEntry) -> (label: String, color: Color) {
         if entry.status != .normal {
-            return (entry.status.title, .blue)
+            return (entry.status.title, .appDeepBlue)
         }
         if entry.isClockedInNow {
             return ("Working", .appAccent)
         }
         if entry.isOnBreakNow {
             let count = entry.punches.count
-            return (count >= 4 ? "Paused (\(count) marks)" : "On Break", .orange)
+            return (count >= 4 ? "Paused (\(count) marks)" : "On Break", .appWarning)
         }
         return ("Not Started", .secondary)
     }
 
     private func buttonTint(for slot: PunchSlotInfo) -> Color {
         if slot.isClockIn {
-            return slot.index == 0 ? .appAccent : .blue
+            return slot.index == 0 ? .appAccent : .appSecondaryAccent
         } else {
-            return slot.index == 1 ? Color(red: 0.85, green: 0.45, blue: 0.0) : .indigo
+            return slot.index == 1 ? .appWarning : .appDeepBlue
         }
     }
 }
