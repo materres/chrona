@@ -1,0 +1,224 @@
+import SwiftUI
+
+enum HistoryFilter: String, CaseIterable, Identifiable {
+    case all = "All"
+    case overtime = "Overtime"
+    case deficit = "Deficit"
+    case alerts = "CLT Alerts"
+    case timeOff = "Time Off"
+
+    var id: String { rawValue }
+}
+
+struct HistoryView: View {
+    let store: TimeTrackerStore
+    @Binding var appearanceMode: AppearanceMode
+
+    @State private var searchText = ""
+    @State private var selectedFilter: HistoryFilter = .all
+    @State private var showNewEntrySheet = false
+    @State private var editingEntry: WorkEntry?
+
+    private var filteredEntries: [(WorkEntry, DailyEvaluation)] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+
+        return store.entries.compactMap { entry in
+            let eval = store.evaluation(for: entry)
+
+            switch selectedFilter {
+            case .all: break
+            case .overtime:
+                guard eval.balanceMinutes > 0 else { return nil }
+            case .deficit:
+                guard eval.balanceMinutes < 0 else { return nil }
+            case .alerts:
+                guard eval.hasWarnings else { return nil }
+            case .timeOff:
+                guard entry.status != .normal else { return nil }
+            }
+
+            if !query.isEmpty {
+                let dateStr = entry.date.formatted(.dateTime.weekday(.wide).day().month(.wide).year()).lowercased()
+                let match = dateStr.contains(query)
+                    || entry.notes.lowercased().contains(query)
+                    || entry.status.title.lowercased().contains(query)
+                    || entry.status.portugueseLabel.lowercased().contains(query)
+                if !match { return nil }
+            }
+
+            return (entry, eval)
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                filterBar
+                    .padding(.horizontal)
+                    .padding(.vertical, 8)
+                    .background(Color.appCanvasBackground)
+
+                let items = filteredEntries
+
+                if items.isEmpty {
+                    ContentUnavailableView(
+                        "No Matching Records",
+                        systemImage: "clock.badge.questionmark",
+                        description: Text("Try another filter or add a workday using the + button.")
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.appCanvasBackground)
+                } else {
+                    List {
+                        ForEach(items, id: \.0.id) { entry, eval in
+                            Button {
+                                editingEntry = entry
+                            } label: {
+                                HistoryRowView(entry: entry, eval: eval)
+                            }
+                            .buttonStyle(.plain)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    store.deleteEntry(dateKey: entry.dateKey)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                            }
+                        }
+                    }
+                    #if os(iOS)
+                    .listStyle(.insetGrouped)
+                    #else
+                    .listStyle(.inset)
+                    #endif
+                }
+            }
+            .background(Color.appCanvasBackground)
+            .navigationTitle("History")
+            .searchable(text: $searchText, prompt: "Search notes, date, or status")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        showNewEntrySheet = true
+                    } label: {
+                        Label("Add Day", systemImage: "plus")
+                    }
+                    .help("Log a new workday")
+                }
+
+                #if os(iOS)
+                ToolbarSpacer(.fixed, placement: .primaryAction)
+                #endif
+
+                ToolbarItem(placement: .primaryAction) {
+                    ThemeSwitcherButton(appearanceMode: $appearanceMode)
+                }
+            }
+            .sheet(isPresented: $showNewEntrySheet) {
+                EntryEditorSheet(store: store, date: Date(), existingEntry: nil)
+            }
+            .sheet(item: $editingEntry) { entry in
+                EntryEditorSheet(store: store, date: entry.date, existingEntry: entry)
+            }
+        }
+    }
+
+    private var filterBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(HistoryFilter.allCases) { filter in
+                    let isSelected = selectedFilter == filter
+                    Button {
+                        withAnimation(.snappy(duration: 0.2)) {
+                            selectedFilter = filter
+                        }
+                    } label: {
+                        Text(filter.rawValue)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(isSelected ? Color.white : Color.primary)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 7)
+                            .background(
+                                Capsule()
+                                    .fill(isSelected ? Color.appAccent : Color.appCardBackground)
+                            )
+                            .overlay(
+                                Capsule()
+                                    .strokeBorder(Color.primary.opacity(isSelected ? 0 : 0.08), lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+}
+
+private struct HistoryRowView: View {
+    let entry: WorkEntry
+    let eval: DailyEvaluation
+
+    private var punchSummary: String {
+        if entry.status != .normal && entry.punches.isEmpty {
+            return "\(entry.status.title) • \(entry.status.portugueseLabel)"
+        }
+        let parts = entry.sortedPunches.map { TimeFormatter.clock($0.minutesFromMidnight) }
+        return parts.isEmpty ? "No punches recorded" : parts.joined(separator: "  •  ")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(entry.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year()))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+
+                        if entry.status != .normal {
+                            Image(systemName: entry.status.symbolName)
+                                .font(.caption2)
+                                .foregroundStyle(.blue)
+                        }
+
+                        if eval.hasWarnings {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(.caption2)
+                                .foregroundStyle(.orange)
+                        }
+                    }
+
+                    Text(punchSummary)
+                        .font(.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+
+                Spacer(minLength: 8)
+
+                VStack(alignment: .trailing, spacing: 4) {
+                    Text(TimeFormatter.duration(eval.workedMinutes))
+                        .font(.subheadline.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(.primary)
+
+                    BalancePill(
+                        minutes: eval.balanceMinutes,
+                        toleranceApplied: eval.toleranceApplied,
+                        compact: true
+                    )
+                }
+            }
+
+            if !entry.notes.isEmpty {
+                Text(entry.notes)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+    }
+}

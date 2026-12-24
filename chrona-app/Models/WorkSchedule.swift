@@ -1,0 +1,254 @@
+import Foundation
+
+/// Configurable work schedule modeled after Brazilian CLT (Consolidação das Leis do Trabalho).
+/// Times are stored as minutes from midnight (0...1439) for timezone-safe calculations.
+struct WorkSchedule: Codable, Equatable, Sendable {
+    var startMinutes: Int
+    var breakStartMinutes: Int
+    var breakEndMinutes: Int
+    var endMinutes: Int
+
+    /// Calendar weekdays (1 = Sunday, 2 = Monday, ..., 7 = Saturday).
+    var workingWeekdays: Set<Int>
+
+    /// Optional shorter/custom end time for Friday (common for 44h Mon–Fri CLT schedules: 9h Mon–Thu, 8h Fri).
+    var hasCustomFridayEnd: Bool
+    var fridayEndMinutes: Int
+
+    /// Optional shorter/custom end time for Saturday (common for 44h Mon–Sat CLT schedules: 8h Mon–Fri, 4h Sat).
+    var hasCustomSaturday: Bool
+    var saturdayStartMinutes: Int
+    var saturdayEndMinutes: Int
+
+    /// Art. 58 § 1º CLT: Variations up to 5 min per punch / 10 min total daily are disregarded.
+    var useCLTTolerance: Bool
+
+    /// Art. 73 CLT: Urban night shift reduced hour (22:00 to 05:00, 52m30s = 1h).
+    var trackNightShift: Bool
+
+    static let defaultCLT8x40 = WorkSchedule(
+        startMinutes: 9 * 60,        // 09:00
+        breakStartMinutes: 12 * 60,  // 12:00
+        breakEndMinutes: 13 * 60,    // 13:00
+        endMinutes: 18 * 60,         // 18:00
+        workingWeekdays: [2, 3, 4, 5, 6],
+        hasCustomFridayEnd: false,
+        fridayEndMinutes: 18 * 60,
+        hasCustomSaturday: false,
+        saturdayStartMinutes: 8 * 60,
+        saturdayEndMinutes: 12 * 60,
+        useCLTTolerance: true,
+        trackNightShift: true
+    )
+
+    static let clt44MonFri = WorkSchedule(
+        startMinutes: 8 * 60,        // 08:00
+        breakStartMinutes: 12 * 60,  // 12:00
+        breakEndMinutes: 13 * 60,    // 13:00
+        endMinutes: 18 * 60,         // 18:00 (9h Mon–Thu)
+        workingWeekdays: [2, 3, 4, 5, 6],
+        hasCustomFridayEnd: true,
+        fridayEndMinutes: 17 * 60,   // 17:00 (8h Fri => 44h total)
+        hasCustomSaturday: false,
+        saturdayStartMinutes: 8 * 60,
+        saturdayEndMinutes: 12 * 60,
+        useCLTTolerance: true,
+        trackNightShift: true
+    )
+
+    static let clt44MonSat = WorkSchedule(
+        startMinutes: 8 * 60,        // 08:00
+        breakStartMinutes: 12 * 60,  // 12:00
+        breakEndMinutes: 13 * 60,    // 13:00
+        endMinutes: 17 * 60,         // 17:00 (8h Mon–Fri)
+        workingWeekdays: [2, 3, 4, 5, 6, 7],
+        hasCustomFridayEnd: false,
+        fridayEndMinutes: 17 * 60,
+        hasCustomSaturday: true,
+        saturdayStartMinutes: 8 * 60,
+        saturdayEndMinutes: 12 * 60, // 4h Sat => 44h total
+        useCLTTolerance: true,
+        trackNightShift: true
+    )
+
+    static let clt6x36 = WorkSchedule(
+        startMinutes: 8 * 60,        // 08:00
+        breakStartMinutes: 11 * 60,  // 11:00
+        breakEndMinutes: 11 * 60 + 15, // 11:15 (15m break per Art. 71 § 1º)
+        endMinutes: 14 * 60 + 15,    // 14:15 (6h net)
+        workingWeekdays: [2, 3, 4, 5, 6, 7],
+        hasCustomFridayEnd: false,
+        fridayEndMinutes: 14 * 60 + 15,
+        hasCustomSaturday: false,
+        saturdayStartMinutes: 8 * 60,
+        saturdayEndMinutes: 14 * 60 + 15,
+        useCLTTolerance: true,
+        trackNightShift: true
+    )
+
+    /// Standard configured break duration in minutes.
+    var breakDurationMinutes: Int {
+        max(0, breakEndMinutes - breakStartMinutes)
+    }
+
+    /// Standard net daily working minutes (Mon–Thu, or all non-overridden working days).
+    var standardDailyMinutes: Int {
+        max(0, endMinutes - startMinutes - breakDurationMinutes)
+    }
+
+    /// Expected schedule window for a given calendar weekday (1 = Sun ... 7 = Sat).
+    func window(forWeekday weekday: Int) -> DayScheduleWindow? {
+        guard workingWeekdays.contains(weekday) else { return nil }
+
+        if weekday == 7 && hasCustomSaturday {
+            return DayScheduleWindow(
+                startMinutes: saturdayStartMinutes,
+                breakStartMinutes: nil,
+                breakEndMinutes: nil,
+                endMinutes: saturdayEndMinutes
+            )
+        }
+
+        let effectiveEnd = (weekday == 6 && hasCustomFridayEnd) ? fridayEndMinutes : endMinutes
+        let hasBreak = breakEndMinutes > breakStartMinutes
+            && breakStartMinutes >= startMinutes
+            && breakEndMinutes <= effectiveEnd
+
+        return DayScheduleWindow(
+            startMinutes: startMinutes,
+            breakStartMinutes: hasBreak ? breakStartMinutes : nil,
+            breakEndMinutes: hasBreak ? breakEndMinutes : nil,
+            endMinutes: effectiveEnd
+        )
+    }
+
+    func window(for date: Date, calendar: Calendar = .current) -> DayScheduleWindow? {
+        window(forWeekday: calendar.component(.weekday, from: date))
+    }
+
+    func expectedMinutes(forWeekday weekday: Int) -> Int {
+        window(forWeekday: weekday)?.netMinutes ?? 0
+    }
+
+    func expectedMinutes(for date: Date, calendar: Calendar = .current) -> Int {
+        expectedMinutes(forWeekday: calendar.component(.weekday, from: date))
+    }
+
+    /// Total expected weekly minutes based on active working weekdays.
+    var weeklyMinutes: Int {
+        (1...7).reduce(0) { $0 + expectedMinutes(forWeekday: $1) }
+    }
+
+    /// Art. 71 CLT minimum required break for a given net working duration in minutes.
+    static func minimumRequiredBreakMinutes(forWorkedMinutes workedMinutes: Int) -> Int {
+        if workedMinutes > 6 * 60 {
+            return 60
+        } else if workedMinutes > 4 * 60 {
+            return 15
+        } else {
+            return 0
+        }
+    }
+
+    /// Checks whether the configured standard schedule satisfies CLT rules.
+    var scheduleWarnings: [CLTNotice] {
+        var notices: [CLTNotice] = []
+        let minBreak = Self.minimumRequiredBreakMinutes(forWorkedMinutes: standardDailyMinutes)
+
+        if breakDurationMinutes < minBreak {
+            notices.append(
+                CLTNotice(
+                    article: "Art. 71 CLT",
+                    title: "Break shorter than legal minimum",
+                    detail: "Shifts over \(standardDailyMinutes > 360 ? "6h" : "4h") require at least \(TimeFormatter.duration(minBreak)) of break.",
+                    severity: .warning
+                )
+            )
+        }
+
+        if breakDurationMinutes > 120 {
+            notices.append(
+                CLTNotice(
+                    article: "Art. 71 CLT",
+                    title: "Break exceeds 2 hours",
+                    detail: "Intrajornada breaks above 2h require a written or collective bargaining agreement.",
+                    severity: .info
+                )
+            )
+        }
+
+        if standardDailyMinutes > 10 * 60 {
+            notices.append(
+                CLTNotice(
+                    article: "Art. 59 CLT",
+                    title: "Daily shift exceeds 10h ceiling",
+                    detail: "Regular journey (8h) plus overtime (max 2h) cannot exceed 10h per day.",
+                    severity: .warning
+                )
+            )
+        }
+
+        if weeklyMinutes > 44 * 60 {
+            notices.append(
+                CLTNotice(
+                    article: "Art. 58 CLT / CF Art. 7º",
+                    title: "Weekly schedule above 44 hours",
+                    detail: "Standard CLT maximum is 44h per week (\(TimeFormatter.duration(weeklyMinutes)) configured).",
+                    severity: .warning
+                )
+            )
+        }
+
+        return notices
+    }
+}
+
+struct DayScheduleWindow: Equatable, Sendable {
+    let startMinutes: Int
+    let breakStartMinutes: Int?
+    let breakEndMinutes: Int?
+    let endMinutes: Int
+
+    var breakMinutes: Int {
+        guard let breakStartMinutes, let breakEndMinutes else { return 0 }
+        return max(0, breakEndMinutes - breakStartMinutes)
+    }
+
+    var netMinutes: Int {
+        max(0, endMinutes - startMinutes - breakMinutes)
+    }
+}
+
+struct WorkSchedulePreset: Identifiable {
+    let id: String
+    let title: String
+    let subtitle: String
+    let schedule: WorkSchedule
+
+    static let all: [WorkSchedulePreset] = [
+        WorkSchedulePreset(
+            id: "clt-8x40",
+            title: "8h • 40h/wk",
+            subtitle: "Mon–Fri • 09:00–18:00",
+            schedule: .defaultCLT8x40
+        ),
+        WorkSchedulePreset(
+            id: "clt-44-monfri",
+            title: "44h Mon–Fri",
+            subtitle: "9h Mon–Thu • 8h Fri",
+            schedule: .clt44MonFri
+        ),
+        WorkSchedulePreset(
+            id: "clt-44-monsat",
+            title: "44h Mon–Sat",
+            subtitle: "8h Mon–Fri • 4h Sat",
+            schedule: .clt44MonSat
+        ),
+        WorkSchedulePreset(
+            id: "clt-6x36",
+            title: "6h • 36h/wk",
+            subtitle: "Mon–Sat • 15m break",
+            schedule: .clt6x36
+        )
+    ]
+}

@@ -1,0 +1,321 @@
+import SwiftUI
+
+struct ScheduleSettingsView: View {
+    let store: TimeTrackerStore
+    @Binding var appearanceMode: AppearanceMode
+
+    @State private var showClearConfirm = false
+    @State private var showResetSampleConfirm = false
+
+    private let weekdayOrder: [(id: Int, short: String, full: String)] = [
+        (2, "Mon", "Monday"),
+        (3, "Tue", "Tuesday"),
+        (4, "Wed", "Wednesday"),
+        (5, "Thu", "Thursday"),
+        (6, "Fri", "Friday"),
+        (7, "Sat", "Saturday"),
+        (1, "Sun", "Sunday")
+    ]
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                appearanceSection
+                presetsSection
+                scheduleTimesSection
+                workingDaysSection
+                cltRulesSection
+                cltReferenceSection
+                dataSection
+            }
+            .formStyle(.grouped)
+            .navigationTitle("Schedule & Settings")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    ThemeSwitcherButton(appearanceMode: $appearanceMode)
+                }
+            }
+            .confirmationDialog(
+                "Replace current history with sample CLT entries?",
+                isPresented: $showResetSampleConfirm,
+                titleVisibility: .visible
+            ) {
+                Button("Load Sample Data") {
+                    store.loadSampleData()
+                }
+                Button("Cancel", role: .cancel) {}
+            }
+            .confirmationDialog(
+                "Delete all recorded workdays?",
+                isPresented: $showClearConfirm,
+                titleVisibility: .visible
+            ) {
+                Button("Clear All Entries", role: .destructive) {
+                    store.clearAllEntries()
+                }
+                Button("Cancel", role: .cancel) {}
+            }
+        }
+    }
+
+    private var appearanceSection: some View {
+        Section {
+            HStack(spacing: 10) {
+                ForEach(AppearanceMode.allCases) { mode in
+                    let isSelected = appearanceMode == mode
+                    Button {
+                        withAnimation(.snappy(duration: 0.25)) {
+                            appearanceMode = mode
+                        }
+                    } label: {
+                        VStack(spacing: 8) {
+                            Image(systemName: mode.symbolName)
+                                .font(.title2)
+                                .foregroundStyle(isSelected ? Color.white : Color.appAccent)
+                            Text(mode.title)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(isSelected ? Color.white : Color.primary)
+                            Text(mode.subtitle)
+                                .font(.caption2)
+                                .foregroundStyle(isSelected ? Color.white.opacity(0.85) : Color.secondary)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .fill(isSelected ? Color.appAccent : Color.appSubtleFill)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
+        } header: {
+            Text("Appearance (Light / Dark)")
+        } footer: {
+            Text("Switch between Light, Dark, or System appearance anytime from the toolbar icon or here.")
+        }
+    }
+
+    private var presetsSection: some View {
+        Section("CLT Quick Presets") {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                ForEach(WorkSchedulePreset.all) { preset in
+                    let isCurrent = store.schedule.startMinutes == preset.schedule.startMinutes
+                        && store.schedule.breakStartMinutes == preset.schedule.breakStartMinutes
+                        && store.schedule.breakEndMinutes == preset.schedule.breakEndMinutes
+                        && store.schedule.endMinutes == preset.schedule.endMinutes
+                        && store.schedule.workingWeekdays == preset.schedule.workingWeekdays
+                        && store.schedule.hasCustomFridayEnd == preset.schedule.hasCustomFridayEnd
+                        && store.schedule.hasCustomSaturday == preset.schedule.hasCustomSaturday
+
+                    Button {
+                        withAnimation(.snappy(duration: 0.2)) {
+                            var updated = preset.schedule
+                            updated.useCLTTolerance = store.schedule.useCLTTolerance
+                            updated.trackNightShift = store.schedule.trackNightShift
+                            store.schedule = updated
+                        }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(preset.title)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(isCurrent ? Color.appAccent : Color.primary)
+                            Text(preset.subtitle)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(10)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(isCurrent ? Color.appAccent.opacity(0.14) : Color.appSubtleFill)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .strokeBorder(isCurrent ? Color.appAccent : Color.clear, lineWidth: 1.5)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
+        }
+    }
+
+    private var scheduleTimesSection: some View {
+        Section {
+            DatePicker("Start Time (Entrada)", selection: scheduleBinding(\.startMinutes), displayedComponents: .hourAndMinute)
+            DatePicker("Break Start (Início Intervalo)", selection: scheduleBinding(\.breakStartMinutes), displayedComponents: .hourAndMinute)
+            DatePicker("Break End (Fim Intervalo)", selection: scheduleBinding(\.breakEndMinutes), displayedComponents: .hourAndMinute)
+            DatePicker("End Time (Saída)", selection: scheduleBinding(\.endMinutes), displayedComponents: .hourAndMinute)
+
+            LabeledContent("Break Duration", value: TimeFormatter.duration(store.schedule.breakDurationMinutes))
+                .monospacedDigit()
+            LabeledContent("Daily Net Hours", value: TimeFormatter.duration(store.schedule.standardDailyMinutes))
+                .monospacedDigit()
+            LabeledContent("Weekly Total", value: TimeFormatter.duration(store.schedule.weeklyMinutes))
+                .monospacedDigit()
+
+            Toggle("Custom Friday End Time", isOn: boolBinding(\.hasCustomFridayEnd))
+            if store.schedule.hasCustomFridayEnd {
+                DatePicker("Friday End Time", selection: scheduleBinding(\.fridayEndMinutes), displayedComponents: .hourAndMinute)
+            }
+
+            if store.schedule.workingWeekdays.contains(7) {
+                Toggle("Custom Saturday Shift (No Break)", isOn: boolBinding(\.hasCustomSaturday))
+                if store.schedule.hasCustomSaturday {
+                    DatePicker("Saturday Start", selection: scheduleBinding(\.saturdayStartMinutes), displayedComponents: .hourAndMinute)
+                    DatePicker("Saturday End", selection: scheduleBinding(\.saturdayEndMinutes), displayedComponents: .hourAndMinute)
+                }
+            }
+
+            ForEach(store.schedule.scheduleWarnings) { notice in
+                CLTNoticeBanner(notice: notice)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+                    .listRowSeparator(.hidden)
+            }
+        } header: {
+            Text("Work Schedule")
+        } footer: {
+            Text("Changes automatically recalculate your CLT balance across your history.")
+        }
+    }
+
+    private var workingDaysSection: some View {
+        Section("Working Days") {
+            HStack(spacing: 8) {
+                ForEach(weekdayOrder, id: \.id) { day in
+                    let active = store.schedule.workingWeekdays.contains(day.id)
+                    Button {
+                        withAnimation(.snappy(duration: 0.2)) {
+                            var updated = store.schedule.workingWeekdays
+                            if active {
+                                updated.remove(day.id)
+                            } else {
+                                updated.insert(day.id)
+                            }
+                            store.schedule.workingWeekdays = updated
+                        }
+                    } label: {
+                        Text(day.short)
+                            .font(.caption.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .foregroundStyle(active ? Color.white : Color.secondary)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(active ? Color.appAccent : Color.appSubtleFill)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(day.full) \(active ? "active" : "inactive")")
+                }
+            }
+            .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
+        }
+    }
+
+    private var cltRulesSection: some View {
+        Section {
+            Toggle(isOn: boolBinding(\.useCLTTolerance)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("CLT Punch Tolerance (Art. 58 § 1º)")
+                    Text("Disregard variations up to 5m per punch and 10m total daily.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Toggle(isOn: boolBinding(\.trackNightShift)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Track Night Shift Bonus (Art. 73)")
+                    Text("Flag hours between 22:00–05:00 with reduced hour credit (52m30s).")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("CLT Calculation Rules")
+        }
+    }
+
+    private var cltReferenceSection: some View {
+        Section("Brazilian CLT Quick Reference") {
+            referenceRow(
+                article: "Art. 58 CLT",
+                detail: "Standard max: 8h/day, 44h/week. Tolerance: 5m/punch, 10m/day."
+            )
+            referenceRow(
+                article: "Art. 59 CLT",
+                detail: "Daily overtime capped at 2h/day (minimum 50% weekday rate)."
+            )
+            referenceRow(
+                article: "Art. 66 CLT",
+                detail: "Interjornada: minimum 11 consecutive hours rest between shifts."
+            )
+            referenceRow(
+                article: "Art. 70 CLT",
+                detail: "Sundays and national holidays overtime counts at 100%."
+            )
+            referenceRow(
+                article: "Art. 71 CLT",
+                detail: "Intrajornada break: ≥1h for shifts >6h; ≥15m for 4h–6h shifts."
+            )
+            referenceRow(
+                article: "Art. 73 CLT",
+                detail: "Urban night work (22:00–05:00): 52m30s equals 1 paid hour."
+            )
+        }
+    }
+
+    private var dataSection: some View {
+        Section("Data & Export") {
+            ShareLink(
+                item: store.exportCSV(),
+                subject: Text("CLT Work Hours Report"),
+                message: Text("Exported work hours log and balance.")
+            ) {
+                Label("Export History as CSV", systemImage: "square.and.arrow.up")
+            }
+
+            Button {
+                showResetSampleConfirm = true
+            } label: {
+                Label("Load Sample History", systemImage: "arrow.counterclockwise")
+            }
+
+            Button(role: .destructive) {
+                showClearConfirm = true
+            } label: {
+                Label("Clear All Entries", systemImage: "trash")
+            }
+        }
+    }
+
+    private func referenceRow(article: String, detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(article)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(Color.appAccent)
+            Text(detail)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 2)
+    }
+
+    private func scheduleBinding(_ keyPath: WritableKeyPath<WorkSchedule, Int>) -> Binding<Date> {
+        Binding(
+            get: { TimeFormatter.date(fromMinutes: store.schedule[keyPath: keyPath]) },
+            set: { store.schedule[keyPath: keyPath] = TimeFormatter.minutes(from: $0) }
+        )
+    }
+
+    private func boolBinding(_ keyPath: WritableKeyPath<WorkSchedule, Bool>) -> Binding<Bool> {
+        Binding(
+            get: { store.schedule[keyPath: keyPath] },
+            set: { store.schedule[keyPath: keyPath] = $0 }
+        )
+    }
+}
