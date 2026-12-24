@@ -116,14 +116,21 @@ struct ScheduleSettingsView: View {
                 Toggle("Break Start (\(TimeFormatter.clock(store.schedule.breakStartMinutes)))", isOn: boolBinding(\.notifyOnBreakStart))
                 Toggle("Break End (\(TimeFormatter.clock(store.schedule.breakEndMinutes)))", isOn: boolBinding(\.notifyOnBreakEnd))
                 Toggle("End Work (\(TimeFormatter.clock(store.schedule.endMinutes)))", isOn: boolBinding(\.notifyOnEnd))
+                Toggle("Break Time Reached (\(TimeFormatter.duration(store.schedule.breakDurationMinutes)))", isOn: boolBinding(\.notifyOnBreakTimeReached))
+                Toggle("Daily Work Goal Reached (\(TimeFormatter.duration(store.schedule.standardDailyMinutes)))", isOn: boolBinding(\.notifyOnWorkedTimeReached))
 
                 LabeledContent("Weekly Alerts Scheduled", value: "\(notifications.scheduledCount)")
                     .monospacedDigit()
 
+                if let nextProgress = notifications.nextProgressAlertSummary {
+                    LabeledContent("Next Goal Alert", value: nextProgress)
+                        .monospacedDigit()
+                }
+
                 if notifications.authorizationStatus == .denied {
                     HStack(spacing: 8) {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(Color.appWarning)
                         Text("Notifications are denied in System Settings. Enable them for Chrona to receive alerts.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -150,7 +157,7 @@ struct ScheduleSettingsView: View {
         } header: {
             Text("Notifications (Alertas de Ponto)")
         } footer: {
-            Text("Alerts repeat on your active working days. Expand or hold any alert to tap \"Add Time Mark\" without opening the app.")
+            Text("Schedule alerts repeat on your active working days. Goal alerts dynamically trigger once your recorded break or worked time reaches your daily target. Expand or hold any alert to tap \"Add Time Mark\" without opening the app.")
         }
     }
 
@@ -164,6 +171,7 @@ struct ScheduleSettingsView: View {
                         if granted {
                             store.schedule.notificationsEnabled = true
                             await notifications.syncScheduleNotifications(for: store.schedule)
+                            await notifications.syncProgressNotifications(entry: store.todayEntry, schedule: store.schedule)
                         } else {
                             store.schedule.notificationsEnabled = false
                         }
@@ -172,6 +180,7 @@ struct ScheduleSettingsView: View {
                     store.schedule.notificationsEnabled = false
                     Task {
                         await notifications.syncScheduleNotifications(for: store.schedule)
+                        await notifications.syncProgressNotifications(entry: store.todayEntry, schedule: store.schedule)
                     }
                 }
             }
@@ -200,6 +209,8 @@ struct ScheduleSettingsView: View {
                             updated.notifyOnBreakStart = store.schedule.notifyOnBreakStart
                             updated.notifyOnBreakEnd = store.schedule.notifyOnBreakEnd
                             updated.notifyOnEnd = store.schedule.notifyOnEnd
+                            updated.notifyOnBreakTimeReached = store.schedule.notifyOnBreakTimeReached
+                            updated.notifyOnWorkedTimeReached = store.schedule.notifyOnWorkedTimeReached
                             store.schedule = updated
                         }
                     } label: {

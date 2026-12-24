@@ -32,6 +32,8 @@ struct WorkSchedule: Codable, Equatable, Sendable {
     var notifyOnBreakStart: Bool = true
     var notifyOnBreakEnd: Bool = true
     var notifyOnEnd: Bool = true
+    var notifyOnBreakTimeReached: Bool = true
+    var notifyOnWorkedTimeReached: Bool = true
 
     init(
         startMinutes: Int,
@@ -50,7 +52,9 @@ struct WorkSchedule: Codable, Equatable, Sendable {
         notifyOnStart: Bool = true,
         notifyOnBreakStart: Bool = true,
         notifyOnBreakEnd: Bool = true,
-        notifyOnEnd: Bool = true
+        notifyOnEnd: Bool = true,
+        notifyOnBreakTimeReached: Bool = true,
+        notifyOnWorkedTimeReached: Bool = true
     ) {
         self.startMinutes = startMinutes
         self.breakStartMinutes = breakStartMinutes
@@ -69,6 +73,8 @@ struct WorkSchedule: Codable, Equatable, Sendable {
         self.notifyOnBreakStart = notifyOnBreakStart
         self.notifyOnBreakEnd = notifyOnBreakEnd
         self.notifyOnEnd = notifyOnEnd
+        self.notifyOnBreakTimeReached = notifyOnBreakTimeReached
+        self.notifyOnWorkedTimeReached = notifyOnWorkedTimeReached
     }
 
     init(from decoder: Decoder) throws {
@@ -90,6 +96,8 @@ struct WorkSchedule: Codable, Equatable, Sendable {
         notifyOnBreakStart = try c.decodeIfPresent(Bool.self, forKey: .notifyOnBreakStart) ?? true
         notifyOnBreakEnd = try c.decodeIfPresent(Bool.self, forKey: .notifyOnBreakEnd) ?? true
         notifyOnEnd = try c.decodeIfPresent(Bool.self, forKey: .notifyOnEnd) ?? true
+        notifyOnBreakTimeReached = try c.decodeIfPresent(Bool.self, forKey: .notifyOnBreakTimeReached) ?? true
+        notifyOnWorkedTimeReached = try c.decodeIfPresent(Bool.self, forKey: .notifyOnWorkedTimeReached) ?? true
     }
 
     static let defaultCLT8x40 = WorkSchedule(

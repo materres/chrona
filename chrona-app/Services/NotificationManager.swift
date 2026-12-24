@@ -7,6 +7,8 @@ enum ScheduleAlertKind: String, CaseIterable, Sendable {
     case breakStart
     case breakEnd
     case end
+    case breakTimeReached
+    case workedTimeReached
 
     var title: String {
         switch self {
@@ -14,10 +16,12 @@ enum ScheduleAlertKind: String, CaseIterable, Sendable {
         case .breakStart: "Break Start (Intervalo)"
         case .breakEnd: "Break End (Retorno)"
         case .end: "End Work (Saída)"
+        case .breakTimeReached: "Break Time Reached (Fim do Intervalo)"
+        case .workedTimeReached: "Daily Work Goal Reached (Meta Cumprida)"
         }
     }
 
-    func body(timeString: String) -> String {
+    func body(timeString: String, targetDurationString: String? = nil) -> String {
         switch self {
         case .start:
             "It's \(timeString) — time to start your shift. Use Add Time Mark to clock in."
@@ -27,8 +31,27 @@ enum ScheduleAlertKind: String, CaseIterable, Sendable {
             "It's \(timeString) — your break is over. Use Add Time Mark to resume work."
         case .end:
             "It's \(timeString) — end of your scheduled shift. Use Add Time Mark to clock out."
+        case .breakTimeReached:
+            if let targetDurationString {
+                "It's \(timeString) — you've reached your \(targetDurationString) break time. Use Add Time Mark to resume work."
+            } else {
+                "It's \(timeString) — you've reached your configured break time. Use Add Time Mark to resume work."
+            }
+        case .workedTimeReached:
+            if let targetDurationString {
+                "It's \(timeString) — you've completed your \(targetDurationString) workday goal. Use Add Time Mark to clock out."
+            } else {
+                "It's \(timeString) — you've completed your configured workday hours. Use Add Time Mark to clock out."
+            }
         }
     }
+}
+
+struct ProgressNotificationTarget: Equatable, Sendable {
+    let kind: ScheduleAlertKind
+    let fireDate: Date
+    let targetDurationMinutes: Int
+    let scheduledMinutes: Int
 }
 
 @Observable
@@ -39,11 +62,16 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     static let categoryIdentifier = "CHRONA_SCHEDULE_ALERT"
     static let addTimeMarkActionIdentifier = "CHRONA_ADD_TIME_MARK"
     private static let schedulePrefix = "chrona.schedule."
+    private static let progressPrefix = "chrona.progress."
     private static let testIdentifier = "chrona.test.alert"
 
     var authorizationStatus: UNAuthorizationStatus = .notDetermined
     var scheduledCount: Int = 0
+    var nextProgressAlertSummary: String?
     var lastActionMessage: String?
+
+    private var scheduleSyncGeneration: Int = 0
+    private var progressSyncGeneration: Int = 0
 
     /// Weak reference to the live store so foreground/background notification actions immediately update the UI.
     weak var store: TimeTrackerStore?
@@ -62,12 +90,17 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             await refreshStatus()
             if store.schedule.notificationsEnabled && isAuthorized {
                 await syncScheduleNotifications(for: store.schedule)
+                await syncProgressNotifications(entry: store.todayEntry, schedule: store.schedule)
             }
         }
     }
 
     var isAuthorized: Bool {
+        #if os(macOS)
+        authorizationStatus == .authorized || authorizationStatus == .provisional
+        #else
         authorizationStatus == .authorized || authorizationStatus == .provisional || authorizationStatus == .ephemeral
+        #endif
     }
 
     func registerCategoriesIfNeeded() {
@@ -95,6 +128,20 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
         let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
         scheduledCount = pending.filter { $0.identifier.hasPrefix(Self.schedulePrefix) }.count
+
+        if let nextProgress = pending
+            .filter({ $0.identifier.hasPrefix(Self.progressPrefix) })
+            .sorted(by: { $0.identifier < $1.identifier })
+            .first,
+           let trigger = nextProgress.trigger as? UNTimeIntervalNotificationTrigger,
+           let fireDate = trigger.nextTriggerDate() {
+            let minutes = TimeFormatter.minutes(from: fireDate)
+            let kindRaw = nextProgress.content.userInfo["kind"] as? String
+            let label = kindRaw == ScheduleAlertKind.breakTimeReached.rawValue ? "Break goal" : "Work goal"
+            nextProgressAlertSummary = "\(label) at \(TimeFormatter.clock(minutes))"
+        } else {
+            nextProgressAlertSummary = nil
+        }
     }
 
     @discardableResult
@@ -111,9 +158,103 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    /// Computes dynamic one-shot notifications based on today's recorded marks and configured durations.
+    nonisolated static func computeProgressTargets(
+        entry: WorkEntry,
+        schedule: WorkSchedule,
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> [ProgressNotificationTarget] {
+        guard entry.status == .normal else { return [] }
+        guard entry.dateKey == DateKey.string(from: now, calendar: calendar) else { return [] }
+        guard let window = schedule.window(for: now, calendar: calendar) else { return [] }
+
+        let sorted = entry.sortedPunches
+        guard !sorted.isEmpty else { return [] }
+
+        var closedWorkedMinutes = 0
+        var idx = 0
+        while idx + 1 < sorted.count {
+            let start = sorted[idx].minutesFromMidnight
+            let end = sorted[idx + 1].minutesFromMidnight
+            if end > start {
+                closedWorkedMinutes += (end - start)
+            }
+            idx += 2
+        }
+
+        var closedBreakMinutes = 0
+        var gapIdx = 1
+        while gapIdx + 1 < sorted.count {
+            let breakStart = sorted[gapIdx].minutesFromMidnight
+            let breakEnd = sorted[gapIdx + 1].minutesFromMidnight
+            if breakEnd > breakStart {
+                closedBreakMinutes += (breakEnd - breakStart)
+            }
+            gapIdx += 2
+        }
+
+        let startOfDay = calendar.startOfDay(for: now)
+        var targets: [ProgressNotificationTarget] = []
+
+        if sorted.count % 2 == 1 {
+            // Currently clocked in: schedule alert when cumulative worked time reaches today's target.
+            let targetWorked = window.netMinutes
+            if schedule.notifyOnWorkedTimeReached, targetWorked > 0, let openStart = sorted.last?.minutesFromMidnight {
+                let remainingWork = targetWorked - closedWorkedMinutes
+                if remainingWork > 0 {
+                    let scheduledMinutes = openStart + remainingWork
+                    if let fireDate = calendar.date(byAdding: .minute, value: scheduledMinutes, to: startOfDay),
+                       fireDate > now {
+                        targets.append(
+                            ProgressNotificationTarget(
+                                kind: .workedTimeReached,
+                                fireDate: fireDate,
+                                targetDurationMinutes: targetWorked,
+                                scheduledMinutes: scheduledMinutes
+                            )
+                        )
+                    }
+                }
+            }
+        } else {
+            // Currently on break / paused: schedule alert when cumulative break time reaches today's break target.
+            // Skip if the user has already reached their full daily worked time target (likely clocked out for the day).
+            let targetBreak = window.breakMinutes
+            let alreadyFinishedDay = window.netMinutes > 0 && closedWorkedMinutes >= window.netMinutes
+            if schedule.notifyOnBreakTimeReached,
+               targetBreak > 0,
+               !alreadyFinishedDay,
+               let breakStart = sorted.last?.minutesFromMidnight {
+                let remainingBreak = targetBreak - closedBreakMinutes
+                if remainingBreak > 0 {
+                    let scheduledMinutes = breakStart + remainingBreak
+                    if let fireDate = calendar.date(byAdding: .minute, value: scheduledMinutes, to: startOfDay),
+                       fireDate > now {
+                        targets.append(
+                            ProgressNotificationTarget(
+                                kind: .breakTimeReached,
+                                fireDate: fireDate,
+                                targetDurationMinutes: targetBreak,
+                                scheduledMinutes: scheduledMinutes
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        return targets
+    }
+
     func syncScheduleNotifications(for schedule: WorkSchedule) async {
+        scheduleSyncGeneration += 1
+        let generation = scheduleSyncGeneration
+
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()
+        guard generation == scheduleSyncGeneration else { return }
+
         let oldIds = pending
             .map(\.identifier)
             .filter { $0.hasPrefix(Self.schedulePrefix) }
@@ -127,7 +268,9 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             return
         }
 
-        await refreshStatus()
+        let settings = await center.notificationSettings()
+        guard generation == scheduleSyncGeneration else { return }
+        authorizationStatus = settings.authorizationStatus
         guard isAuthorized else {
             scheduledCount = 0
             return
@@ -153,6 +296,8 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             }
 
             for (kind, totalMinutes) in events {
+                guard generation == scheduleSyncGeneration else { return }
+
                 let normalized = ((totalMinutes % 1440) + 1440) % 1440
                 let hour = normalized / 60
                 let minute = normalized % 60
@@ -182,7 +327,81 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             }
         }
 
-        scheduledCount = createdCount
+        if generation == scheduleSyncGeneration {
+            scheduledCount = createdCount
+        }
+    }
+
+    func syncProgressNotifications(
+        entry: WorkEntry,
+        schedule: WorkSchedule,
+        now: Date = Date()
+    ) async {
+        progressSyncGeneration += 1
+        let generation = progressSyncGeneration
+
+        let center = UNUserNotificationCenter.current()
+        let pending = await center.pendingNotificationRequests()
+        guard generation == progressSyncGeneration else { return }
+
+        let oldIds = pending
+            .map(\.identifier)
+            .filter { $0.hasPrefix(Self.progressPrefix) }
+
+        if !oldIds.isEmpty {
+            center.removePendingNotificationRequests(withIdentifiers: oldIds)
+        }
+
+        guard schedule.notificationsEnabled else {
+            nextProgressAlertSummary = nil
+            return
+        }
+
+        let settings = await center.notificationSettings()
+        guard generation == progressSyncGeneration else { return }
+        authorizationStatus = settings.authorizationStatus
+        guard isAuthorized else {
+            nextProgressAlertSummary = nil
+            return
+        }
+
+        let targets = Self.computeProgressTargets(entry: entry, schedule: schedule, now: now)
+        var summary: String?
+
+        for target in targets {
+            guard generation == progressSyncGeneration else { return }
+
+            let interval = target.fireDate.timeIntervalSince(now)
+            guard interval >= 1 else { continue }
+
+            let normalized = ((target.scheduledMinutes % 1440) + 1440) % 1440
+            let timeString = TimeFormatter.clock(normalized)
+            let durationString = TimeFormatter.duration(target.targetDurationMinutes)
+
+            let content = UNMutableNotificationContent()
+            content.title = target.kind.title
+            content.body = target.kind.body(timeString: timeString, targetDurationString: durationString)
+            content.sound = .default
+            content.categoryIdentifier = Self.categoryIdentifier
+            content.userInfo = [
+                "kind": target.kind.rawValue,
+                "scheduledMinutes": normalized,
+                "targetDurationMinutes": target.targetDurationMinutes
+            ]
+
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
+            let identifier = "\(Self.progressPrefix)\(target.kind.rawValue)"
+            let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
+
+            try? await center.add(request)
+
+            let label = target.kind == .breakTimeReached ? "Break goal" : "Work goal"
+            summary = "\(label) at \(timeString)"
+        }
+
+        if generation == progressSyncGeneration {
+            nextProgressAlertSummary = summary
+        }
     }
 
     func sendTestNotification(delaySeconds: TimeInterval = 5) async -> Bool {

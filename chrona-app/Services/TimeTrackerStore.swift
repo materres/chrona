@@ -20,13 +20,15 @@ final class TimeTrackerStore {
     var schedule: WorkSchedule {
         didSet {
             save()
-        if persistenceURL != nil && schedule != oldValue {
-            let updated = schedule
-            Task {
-                await NotificationManager.shared.syncScheduleNotifications(for: updated)
+            if persistenceURL != nil && schedule != oldValue {
+                let updated = schedule
+                let today = todayEntry
+                Task {
+                    await NotificationManager.shared.syncScheduleNotifications(for: updated)
+                    await NotificationManager.shared.syncProgressNotifications(entry: today, schedule: updated)
+                }
+                WatchSyncManager.shared.pushSnapshot()
             }
-            WatchSyncManager.shared.pushSnapshot()
-        }
         }
     }
 
@@ -34,6 +36,11 @@ final class TimeTrackerStore {
         didSet {
             save()
             if persistenceURL != nil {
+                let today = todayEntry
+                let currentSchedule = schedule
+                Task {
+                    await NotificationManager.shared.syncProgressNotifications(entry: today, schedule: currentSchedule)
+                }
                 WatchSyncManager.shared.pushSnapshot()
             }
         }
