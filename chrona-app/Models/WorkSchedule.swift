@@ -26,6 +26,72 @@ struct WorkSchedule: Codable, Equatable, Sendable {
     /// Art. 73 CLT: Urban night shift reduced hour (22:00 to 05:00, 52m30s = 1h).
     var trackNightShift: Bool
 
+    /// Local notification settings for scheduled work reminders.
+    var notificationsEnabled: Bool = false
+    var notifyOnStart: Bool = true
+    var notifyOnBreakStart: Bool = true
+    var notifyOnBreakEnd: Bool = true
+    var notifyOnEnd: Bool = true
+
+    init(
+        startMinutes: Int,
+        breakStartMinutes: Int,
+        breakEndMinutes: Int,
+        endMinutes: Int,
+        workingWeekdays: Set<Int>,
+        hasCustomFridayEnd: Bool,
+        fridayEndMinutes: Int,
+        hasCustomSaturday: Bool,
+        saturdayStartMinutes: Int,
+        saturdayEndMinutes: Int,
+        useCLTTolerance: Bool,
+        trackNightShift: Bool,
+        notificationsEnabled: Bool = false,
+        notifyOnStart: Bool = true,
+        notifyOnBreakStart: Bool = true,
+        notifyOnBreakEnd: Bool = true,
+        notifyOnEnd: Bool = true
+    ) {
+        self.startMinutes = startMinutes
+        self.breakStartMinutes = breakStartMinutes
+        self.breakEndMinutes = breakEndMinutes
+        self.endMinutes = endMinutes
+        self.workingWeekdays = workingWeekdays
+        self.hasCustomFridayEnd = hasCustomFridayEnd
+        self.fridayEndMinutes = fridayEndMinutes
+        self.hasCustomSaturday = hasCustomSaturday
+        self.saturdayStartMinutes = saturdayStartMinutes
+        self.saturdayEndMinutes = saturdayEndMinutes
+        self.useCLTTolerance = useCLTTolerance
+        self.trackNightShift = trackNightShift
+        self.notificationsEnabled = notificationsEnabled
+        self.notifyOnStart = notifyOnStart
+        self.notifyOnBreakStart = notifyOnBreakStart
+        self.notifyOnBreakEnd = notifyOnBreakEnd
+        self.notifyOnEnd = notifyOnEnd
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        startMinutes = try c.decode(Int.self, forKey: .startMinutes)
+        breakStartMinutes = try c.decode(Int.self, forKey: .breakStartMinutes)
+        breakEndMinutes = try c.decode(Int.self, forKey: .breakEndMinutes)
+        endMinutes = try c.decode(Int.self, forKey: .endMinutes)
+        workingWeekdays = try c.decode(Set<Int>.self, forKey: .workingWeekdays)
+        hasCustomFridayEnd = try c.decode(Bool.self, forKey: .hasCustomFridayEnd)
+        fridayEndMinutes = try c.decode(Int.self, forKey: .fridayEndMinutes)
+        hasCustomSaturday = try c.decode(Bool.self, forKey: .hasCustomSaturday)
+        saturdayStartMinutes = try c.decode(Int.self, forKey: .saturdayStartMinutes)
+        saturdayEndMinutes = try c.decode(Int.self, forKey: .saturdayEndMinutes)
+        useCLTTolerance = try c.decode(Bool.self, forKey: .useCLTTolerance)
+        trackNightShift = try c.decode(Bool.self, forKey: .trackNightShift)
+        notificationsEnabled = try c.decodeIfPresent(Bool.self, forKey: .notificationsEnabled) ?? false
+        notifyOnStart = try c.decodeIfPresent(Bool.self, forKey: .notifyOnStart) ?? true
+        notifyOnBreakStart = try c.decodeIfPresent(Bool.self, forKey: .notifyOnBreakStart) ?? true
+        notifyOnBreakEnd = try c.decodeIfPresent(Bool.self, forKey: .notifyOnBreakEnd) ?? true
+        notifyOnEnd = try c.decodeIfPresent(Bool.self, forKey: .notifyOnEnd) ?? true
+    }
+
     static let defaultCLT8x40 = WorkSchedule(
         startMinutes: 9 * 60,        // 09:00
         breakStartMinutes: 12 * 60,  // 12:00

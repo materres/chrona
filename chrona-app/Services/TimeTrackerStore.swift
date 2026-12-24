@@ -20,6 +20,12 @@ final class TimeTrackerStore {
     var schedule: WorkSchedule {
         didSet {
             save()
+            if persistenceURL != nil && schedule != oldValue {
+                let updated = schedule
+                Task {
+                    await NotificationManager.shared.syncScheduleNotifications(for: updated)
+                }
+            }
         }
     }
 
@@ -77,10 +83,12 @@ final class TimeTrackerStore {
     }
 
     func upsert(_ entry: WorkEntry) {
-        if let index = entries.firstIndex(where: { $0.dateKey == entry.dateKey }) {
-            entries[index] = entry
+        var normalized = entry
+        normalized.punches = normalized.sortedPunches
+        if let index = entries.firstIndex(where: { $0.dateKey == normalized.dateKey }) {
+            entries[index] = normalized
         } else {
-            entries.append(entry)
+            entries.append(normalized)
         }
         entries.sort { $0.dateKey > $1.dateKey }
     }
@@ -89,24 +97,37 @@ final class TimeTrackerStore {
         entries.removeAll { $0.dateKey == dateKey }
     }
 
-    func recordPunchNow(_ type: PunchType) {
+    /// Appends a new time mark at the current time. Supports any number of marks per day (2, 4, 6, 8+).
+    @discardableResult
+    func addTimeMarkNow() -> PunchRecord {
         let nowMinutes = TimeFormatter.minutes(from: Date(), calendar: calendar)
         var entry = todayEntry
         entry.status = .normal
-        entry.setPunch(type, minutes: nowMinutes)
+
+        // Handle overnight punch slightly past midnight when the previous mark is late evening.
+        let adjustedMinutes: Int
+        if let last = entry.sortedPunches.last, nowMinutes < last.minutesFromMidnight && (last.minutesFromMidnight - nowMinutes) > 360 {
+            adjustedMinutes = nowMinutes + 1440
+        } else {
+            adjustedMinutes = nowMinutes
+        }
+
+        entry.addPunch(minutes: adjustedMinutes)
+        let added = entry.sortedPunches.last ?? PunchRecord(minutesFromMidnight: adjustedMinutes)
         upsert(entry)
+        return added
     }
 
     func undoLastTodayPunch() {
         var entry = todayEntry
-        guard let last = entry.sortedPunches.last else { return }
-        entry.setPunch(last.type, minutes: nil)
+        guard !entry.punches.isEmpty else { return }
+        entry.removeLastPunch()
         upsert(entry)
     }
 
     func previousEntry(before dateKey: String) -> WorkEntry? {
         entries
-            .filter { $0.dateKey < dateKey && $0.punch(of: .clockOut) != nil }
+            .filter { $0.dateKey < dateKey && $0.lastClockOutMinutes != nil }
             .max { $0.dateKey < $1.dateKey }
     }
 
@@ -174,19 +195,16 @@ final class TimeTrackerStore {
 
     func exportCSV() -> String {
         var lines: [String] = [
-            "Date,Status,Clock In,Break Start,Break End,Clock Out,Worked,Expected,Balance,Tolerance Applied,Night Minutes,Notes"
+            "Date,Status,Mark Count,Time Marks,Worked,Break Total,Expected,Balance,Tolerance Applied,Night Minutes,Notes"
         ]
 
         let ordered = entries.sorted { $0.dateKey < $1.dateKey }
         for entry in ordered {
             let eval = evaluation(for: entry)
-            let inStr = entry.punch(of: .clockIn).map { TimeFormatter.clock($0.minutesFromMidnight) } ?? ""
-            let bsStr = entry.punch(of: .breakStart).map { TimeFormatter.clock($0.minutesFromMidnight) } ?? ""
-            let beStr = entry.punch(of: .breakEnd).map { TimeFormatter.clock($0.minutesFromMidnight) } ?? ""
-            let outStr = entry.punch(of: .clockOut).map { TimeFormatter.clock($0.minutesFromMidnight) } ?? ""
+            let marks = entry.sortedPunches.map { TimeFormatter.clock($0.minutesFromMidnight) }.joined(separator: " | ")
             let safeNotes = entry.notes.replacingOccurrences(of: "\"", with: "\"\"")
             lines.append(
-                "\(entry.dateKey),\(entry.status.title),\(inStr),\(bsStr),\(beStr),\(outStr),\(TimeFormatter.compactClockDuration(eval.workedMinutes)),\(TimeFormatter.compactClockDuration(eval.expectedMinutes)),\(TimeFormatter.signedDuration(eval.balanceMinutes)),\(eval.toleranceApplied ? "Yes" : "No"),\(eval.nightClockMinutes),\"\(safeNotes)\""
+                "\(entry.dateKey),\(entry.status.title),\(entry.punches.count),\"\(marks)\",\(TimeFormatter.compactClockDuration(eval.workedMinutes)),\(TimeFormatter.compactClockDuration(eval.breakMinutes)),\(TimeFormatter.compactClockDuration(eval.expectedMinutes)),\(TimeFormatter.signedDuration(eval.balanceMinutes)),\(eval.toleranceApplied ? "Yes" : "No"),\(eval.nightClockMinutes),\"\(safeNotes)\""
             )
         }
         return lines.joined(separator: "\n")
@@ -200,6 +218,16 @@ final class TimeTrackerStore {
         entries = []
     }
 
+    func reloadFromPersistence() {
+        guard let url = persistenceURL,
+              let data = try? Data(contentsOf: url),
+              let payload = try? JSONDecoder().decode(PersistedPayload.self, from: data) else {
+            return
+        }
+        self.schedule = payload.schedule
+        self.entries = payload.entries.sorted { $0.dateKey > $1.dateKey }
+    }
+
     private func save() {
         guard let url = persistenceURL else { return }
         let payload = PersistedPayload(schedule: schedule, entries: entries)
@@ -208,23 +236,33 @@ final class TimeTrackerStore {
         }
     }
 
-    /// Generates realistic past-2-week CLT work history demonstrating overtime, tolerance, deficits, and a warning.
+    /// Generates realistic past-2-week CLT work history including 4-mark, 6-mark, tolerance, deficit, and warning days.
     private static func makeSampleEntries(schedule: WorkSchedule, calendar: Calendar) -> [WorkEntry] {
         let today = calendar.startOfDay(for: Date())
         var result: [WorkEntry] = []
 
-        // Offsets relative to today (most recent 10 previous workdays)
-        let templates: [(inOffset: Int, bsOffset: Int, beOffset: Int, outOffset: Int, note: String)] = [
-            (0, 0, 0, 28, "Sprint delivery review"),          // +28m overtime
-            (-4, 0, 3, 2, ""),                                 // tolerance window!
-            (12, 0, 0, -5, "Doctor appointment morning"),      // -17m deficit
-            (-6, 5, 0, 52, "Client deployment window"),        // +63m overtime
-            (0, 0, 0, 0, ""),                                  // exact 8h
-            (3, -2, 0, 1, ""),                                 // tolerance window!
-            (-5, 0, -15, 35, "Short lunch during incident"),   // Art. 71 break warning +55m
-            (0, 0, 0, 18, "Code review wrap-up"),              // +18m overtime
-            (8, 0, 0, -10, "Traffic delay"),                   // -18m deficit
-            (-2, 0, 0, 42, "Quarterly planning")               // +44m overtime
+        // Each template specifies offsets in minutes from standard window start/breakStart/breakEnd/end, or custom punch list.
+        let templates: [(punches: [Int], note: String)] = [
+            // 4 marks: +28m overtime
+            ([9*60, 12*60, 13*60, 18*60 + 28], "Sprint delivery review"),
+            // 4 marks: tolerance window!
+            ([8*60 + 56, 12*60, 13*60 + 3, 18*60 + 2], ""),
+            // 6 marks: morning coffee break + lunch break (8h worked)
+            ([8*60 + 45, 10*60, 10*60 + 15, 12*60, 13*60, 18*60], "Split shift with coffee break"),
+            // 4 marks: -17m deficit
+            ([9*60 + 12, 12*60, 13*60, 17*60 + 55], "Doctor appointment morning"),
+            // 4 marks: +58m overtime
+            ([8*60 + 54, 12*60 + 5, 13*60, 18*60 + 52], "Client deployment window"),
+            // 4 marks: exact 8h
+            ([9*60, 12*60, 13*60, 18*60], ""),
+            // 8 marks: two short pauses + lunch (8h 15m worked)
+            ([8*60 + 30, 10*60, 10*60 + 15, 12*60, 13*60, 15*60 + 30, 15*60 + 45, 18*60 + 15], "8-mark day with two pauses"),
+            // 4 marks: Art. 71 break warning (only 45m lunch)
+            ([8*60 + 55, 12*60, 12*60 + 45, 18*60 + 35], "Short lunch during incident"),
+            // 4 marks: -18m deficit
+            ([9*60 + 8, 12*60, 13*60, 17*60 + 50], "Traffic delay"),
+            // 4 marks: +44m overtime
+            ([8*60 + 58, 12*60, 13*60, 18*60 + 42], "Quarterly planning")
         ]
 
         var templateIndex = 0
@@ -236,17 +274,14 @@ final class TimeTrackerStore {
                 continue
             }
             let weekday = calendar.component(.weekday, from: date)
-            if schedule.workingWeekdays.contains(weekday),
-               let window = schedule.window(forWeekday: weekday) {
+            if schedule.workingWeekdays.contains(weekday) {
                 let t = templates[templateIndex]
                 let key = DateKey.string(from: date, calendar: calendar)
-                var punches: [PunchRecord] = [
-                    PunchRecord(type: .clockIn, minutesFromMidnight: window.startMinutes + t.inOffset),
-                    PunchRecord(type: .clockOut, minutesFromMidnight: window.endMinutes + t.outOffset)
-                ]
-                if let bs = window.breakStartMinutes, let be = window.breakEndMinutes {
-                    punches.append(PunchRecord(type: .breakStart, minutesFromMidnight: bs + t.bsOffset))
-                    punches.append(PunchRecord(type: .breakEnd, minutesFromMidnight: be + t.beOffset))
+                let punches = t.punches.enumerated().map { idx, mins in
+                    PunchRecord(
+                        minutesFromMidnight: mins,
+                        type: t.punches.count == 4 ? PunchType.allCases[safe: idx] : nil
+                    )
                 }
                 result.append(WorkEntry(dateKey: key, status: .normal, punches: punches, notes: t.note))
                 templateIndex += 1
@@ -255,5 +290,11 @@ final class TimeTrackerStore {
         }
 
         return result.sorted { $0.dateKey > $1.dateKey }
+    }
+}
+
+private extension Array {
+    subscript(safe index: Int) -> Element? {
+        indices.contains(index) ? self[index] : nil
     }
 }

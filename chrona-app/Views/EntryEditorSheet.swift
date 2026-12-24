@@ -1,5 +1,17 @@
 import SwiftUI
 
+struct EditablePunch: Identifiable, Equatable {
+    let id: UUID
+    var time: Date
+    var nextDay: Bool
+
+    init(id: UUID = UUID(), time: Date, nextDay: Bool = false) {
+        self.id = id
+        self.time = time
+        self.nextDay = nextDay
+    }
+}
+
 struct EntryEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
     let store: TimeTrackerStore
@@ -8,14 +20,7 @@ struct EntryEditorSheet: View {
 
     @State private var selectedDate: Date
     @State private var status: DayStatus
-    @State private var hasClockIn: Bool
-    @State private var clockInDate: Date
-    @State private var hasBreakStart: Bool
-    @State private var breakStartDate: Date
-    @State private var hasBreakEnd: Bool
-    @State private var breakEndDate: Date
-    @State private var hasClockOut: Bool
-    @State private var clockOutDate: Date
+    @State private var punches: [EditablePunch]
     @State private var notes: String
     @State private var showDeleteConfirm = false
 
@@ -25,65 +30,50 @@ struct EntryEditorSheet: View {
         self.existingEntry = existingEntry
 
         let base = existingEntry?.date ?? date
-        let window = store.schedule.window(for: base)
-
         _selectedDate = State(initialValue: base)
         _status = State(initialValue: existingEntry?.status ?? .normal)
 
-        let inMin = existingEntry?.punch(of: .clockIn)?.minutesFromMidnight ?? window?.startMinutes ?? 9 * 60
-        let bsMin = existingEntry?.punch(of: .breakStart)?.minutesFromMidnight ?? window?.breakStartMinutes ?? 12 * 60
-        let beMin = existingEntry?.punch(of: .breakEnd)?.minutesFromMidnight ?? window?.breakEndMinutes ?? 13 * 60
-        let outMin = existingEntry?.punch(of: .clockOut)?.minutesFromMidnight ?? window?.endMinutes ?? 18 * 60
-
-        _hasClockIn = State(initialValue: existingEntry?.punch(of: .clockIn) != nil)
-        _clockInDate = State(initialValue: TimeFormatter.date(fromMinutes: inMin, on: base))
-
-        _hasBreakStart = State(initialValue: existingEntry?.punch(of: .breakStart) != nil)
-        _breakStartDate = State(initialValue: TimeFormatter.date(fromMinutes: bsMin, on: base))
-
-        _hasBreakEnd = State(initialValue: existingEntry?.punch(of: .breakEnd) != nil)
-        _breakEndDate = State(initialValue: TimeFormatter.date(fromMinutes: beMin, on: base))
-
-        _hasClockOut = State(initialValue: existingEntry?.punch(of: .clockOut) != nil)
-        _clockOutDate = State(initialValue: TimeFormatter.date(fromMinutes: outMin, on: base))
-
+        let existingPunches = (existingEntry?.sortedPunches ?? []).map { record in
+            let isNextDay = record.minutesFromMidnight >= 1440
+            let normalized = record.minutesFromMidnight % 1440
+            return EditablePunch(
+                id: record.id,
+                time: TimeFormatter.date(fromMinutes: normalized, on: base),
+                nextDay: isNextDay
+            )
+        }
+        _punches = State(initialValue: existingPunches)
         _notes = State(initialValue: existingEntry?.notes ?? "")
     }
 
     private var draftEntry: WorkEntry {
-        var punches: [PunchRecord] = []
-        if hasClockIn {
-            punches.append(PunchRecord(type: .clockIn, minutesFromMidnight: TimeFormatter.minutes(from: clockInDate)))
+        let converted = punches.map { item -> PunchRecord in
+            let mins = TimeFormatter.minutes(from: item.time) + (item.nextDay ? 1440 : 0)
+            return PunchRecord(id: item.id, minutesFromMidnight: mins)
         }
-        if hasBreakStart {
-            punches.append(PunchRecord(type: .breakStart, minutesFromMidnight: TimeFormatter.minutes(from: breakStartDate)))
-        }
-        if hasBreakEnd {
-            let beMin = TimeFormatter.minutes(from: breakEndDate)
-            punches.append(PunchRecord(type: .breakEnd, minutesFromMidnight: beMin))
-        }
-        if hasClockOut {
-            var outMin = TimeFormatter.minutes(from: clockOutDate)
-            if hasClockIn {
-                let inMin = TimeFormatter.minutes(from: clockInDate)
-                if outMin < inMin {
-                    outMin += 1440
-                }
-            }
-            punches.append(PunchRecord(type: .clockOut, minutesFromMidnight: outMin))
-        }
+        .sorted { $0.minutesFromMidnight < $1.minutesFromMidnight }
 
         return WorkEntry(
             id: existingEntry?.id ?? UUID(),
             dateKey: DateKey.string(from: selectedDate),
             status: status,
-            punches: punches,
+            punches: converted,
             notes: notes.trimmingCharacters(in: .whitespacesAndNewlines)
         )
     }
 
     private var previewEvaluation: DailyEvaluation {
         store.evaluation(for: draftEntry)
+    }
+
+    /// Chronologically sorted indices so display labels match actual In/Out order even while editing times.
+    private var orderedPunchIndices: [Int] {
+        punches.indices.sorted { lhs, rhs in
+            let lm = TimeFormatter.minutes(from: punches[lhs].time) + (punches[lhs].nextDay ? 1440 : 0)
+            let rm = TimeFormatter.minutes(from: punches[rhs].time) + (punches[rhs].nextDay ? 1440 : 0)
+            if lm != rm { return lm < rm }
+            return punches[lhs].id.uuidString < punches[rhs].id.uuidString
+        }
     }
 
     var body: some View {
@@ -101,28 +91,45 @@ struct EntryEditorSheet: View {
                     }
                 }
 
-                if status == .normal || hasClockIn || hasClockOut {
+                if status == .normal || !punches.isEmpty {
                     Section {
-                        punchRow(
-                            type: .clockIn,
-                            isEnabled: $hasClockIn,
-                            time: $clockInDate
-                        )
-                        punchRow(
-                            type: .breakStart,
-                            isEnabled: $hasBreakStart,
-                            time: $breakStartDate
-                        )
-                        punchRow(
-                            type: .breakEnd,
-                            isEnabled: $hasBreakEnd,
-                            time: $breakEndDate
-                        )
-                        punchRow(
-                            type: .clockOut,
-                            isEnabled: $hasClockOut,
-                            time: $clockOutDate
-                        )
+                        let ordered = orderedPunchIndices
+                        let count = ordered.count
+
+                        if count == 0 {
+                            Text("No time marks yet. Tap Add Time Mark below or fill from your schedule.")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        } else {
+                            ForEach(Array(ordered.enumerated()), id: \.element) { position, arrayIndex in
+                                let slot = PunchSlotInfo.describe(
+                                    index: position,
+                                    totalCount: count,
+                                    isDayComplete: count >= 2 && count % 2 == 0
+                                )
+                                punchRow(slot: slot, punch: $punches[arrayIndex])
+                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                        Button(role: .destructive) {
+                                            removePunch(id: punches[arrayIndex].id)
+                                        } label: {
+                                            Label("Delete", systemImage: "trash")
+                                        }
+                                    }
+                            }
+                        }
+
+                        Button {
+                            addPunch()
+                        } label: {
+                            let next = PunchSlotInfo.nextAction(afterCount: punches.count)
+                            Label("Add Time Mark (\(next.title))", systemImage: "plus.circle.fill")
+                        }
+
+                        Button {
+                            addPunchPair()
+                        } label: {
+                            Label("Add In / Out Pair (+2 Marks)", systemImage: "rectangle.stack.badge.plus")
+                        }
 
                         Button {
                             fillFromSchedule()
@@ -130,9 +137,17 @@ struct EntryEditorSheet: View {
                             Label("Fill with Scheduled Times", systemImage: "wand.and.stars")
                         }
                     } header: {
-                        Text("Time Punches (Ponto)")
+                        HStack {
+                            Text("Time Marks (Ponto)")
+                            Spacer()
+                            if !punches.isEmpty {
+                                Text("\(punches.count) \(punches.count == 1 ? "mark" : "marks")")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(Color.appAccent)
+                            }
+                        }
                     } footer: {
-                        Text("Toggle each punch to include or leave blank. Overnight clock-outs earlier than clock-in are counted past midnight.")
+                        Text("Supports 2, 4, 6, 8, or more marks. Marks alternate chronologically between In (Entrada) and Out (Saída). Swipe any mark to remove it.")
                     }
                 }
 
@@ -140,8 +155,12 @@ struct EntryEditorSheet: View {
                     let eval = previewEvaluation
                     LabeledContent("Worked", value: TimeFormatter.duration(eval.workedMinutes))
                         .monospacedDigit()
-                    LabeledContent("Break", value: TimeFormatter.duration(eval.breakMinutes))
+                    LabeledContent("Breaks (\(eval.breakCount))", value: TimeFormatter.duration(eval.breakMinutes))
                         .monospacedDigit()
+                    if eval.breakCount > 1 {
+                        LabeledContent("Longest Break", value: TimeFormatter.duration(eval.longestBreakMinutes))
+                            .monospacedDigit()
+                    }
                     LabeledContent("Expected", value: TimeFormatter.duration(eval.expectedMinutes))
                         .monospacedDigit()
                     LabeledContent("Balance Impact") {
@@ -168,7 +187,7 @@ struct EntryEditorSheet: View {
                 }
 
                 Section("Notes") {
-                    TextField("Optional note (e.g., Sprint review, medical cert.)", text: $notes, axis: .vertical)
+                    TextField("Optional note (e.g., Sprint review, coffee break)", text: $notes, axis: .vertical)
                         .lineLimit(2...5)
                 }
 
@@ -216,33 +235,114 @@ struct EntryEditorSheet: View {
             }
         }
         #if os(macOS)
-        .frame(minWidth: 480, minHeight: 560)
+        .frame(minWidth: 500, minHeight: 580)
         #endif
     }
 
     @ViewBuilder
-    private func punchRow(type: PunchType, isEnabled: Binding<Bool>, time: Binding<Date>) -> some View {
-        HStack {
-            Toggle(isOn: isEnabled.animation(.snappy(duration: 0.2))) {
-                Label {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(type.title)
-                        Text(type.portugueseHint)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+    private func punchRow(slot: PunchSlotInfo, punch: Binding<EditablePunch>) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: slot.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(slot.isClockIn ? Color.appAccent : .orange)
+                .frame(width: 24)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(slot.title)
+                    .font(.subheadline.weight(.medium))
+                HStack(spacing: 6) {
+                    Text(slot.portugueseHint)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    if punch.wrappedValue.nextDay {
+                        Text("+1d")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.indigo)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(Capsule().fill(Color.indigo.opacity(0.14)))
                     }
-                } icon: {
-                    Image(systemName: type.symbolName)
-                        .foregroundStyle(isEnabled.wrappedValue ? Color.appAccent : .secondary)
                 }
             }
-            .toggleStyle(.checkboxOrSwitch)
 
-            if isEnabled.wrappedValue {
-                DatePicker("", selection: time, displayedComponents: .hourAndMinute)
-                    .labelsHidden()
-                    .frame(maxWidth: 110)
+            Spacer(minLength: 6)
+
+            DatePicker("", selection: punch.time, displayedComponents: .hourAndMinute)
+                .labelsHidden()
+                .frame(maxWidth: 102)
+
+            Button {
+                withAnimation(.snappy(duration: 0.2)) {
+                    punch.nextDay.wrappedValue.toggle()
+                }
+            } label: {
+                Image(systemName: punch.wrappedValue.nextDay ? "moon.fill" : "moon")
+                    .font(.caption)
+                    .foregroundStyle(punch.wrappedValue.nextDay ? .indigo : .secondary)
+                    .frame(width: 24, height: 24)
             }
+            .buttonStyle(.borderless)
+            .help("Toggle next-day (+24h) for overnight shifts")
+
+            #if os(macOS)
+            Button(role: .destructive) {
+                removePunch(id: punch.wrappedValue.id)
+            } label: {
+                Image(systemName: "minus.circle.fill")
+                    .foregroundStyle(.red.opacity(0.85))
+            }
+            .buttonStyle(.borderless)
+            .help("Remove this time mark")
+            #endif
+        }
+    }
+
+    private func addPunch() {
+        let suggestedMinutes: Int
+        if let last = draftEntry.sortedPunches.last {
+            suggestedMinutes = min(last.minutesFromMidnight + 60, 1439 + 300)
+        } else {
+            suggestedMinutes = store.schedule.window(for: selectedDate)?.startMinutes ?? TimeFormatter.minutes(from: Date())
+        }
+        let isNextDay = suggestedMinutes >= 1440
+        let normalized = suggestedMinutes % 1440
+        withAnimation(.snappy(duration: 0.2)) {
+            punches.append(
+                EditablePunch(
+                    time: TimeFormatter.date(fromMinutes: normalized, on: selectedDate),
+                    nextDay: isNextDay
+                )
+            )
+        }
+    }
+
+    private func addPunchPair() {
+        let baseMinutes: Int
+        if let last = draftEntry.sortedPunches.last {
+            baseMinutes = last.minutesFromMidnight + 15
+        } else {
+            baseMinutes = store.schedule.window(for: selectedDate)?.startMinutes ?? 9 * 60
+        }
+        let endMinutes = baseMinutes + 60
+        withAnimation(.snappy(duration: 0.2)) {
+            punches.append(
+                EditablePunch(
+                    time: TimeFormatter.date(fromMinutes: baseMinutes % 1440, on: selectedDate),
+                    nextDay: baseMinutes >= 1440
+                )
+            )
+            punches.append(
+                EditablePunch(
+                    time: TimeFormatter.date(fromMinutes: endMinutes % 1440, on: selectedDate),
+                    nextDay: endMinutes >= 1440
+                )
+            )
+        }
+    }
+
+    private func removePunch(id: UUID) {
+        withAnimation(.snappy(duration: 0.2)) {
+            punches.removeAll { $0.id == id }
         }
     }
 
@@ -255,24 +355,16 @@ struct EntryEditorSheet: View {
         )
 
         status = .normal
-        hasClockIn = true
-        clockInDate = TimeFormatter.date(fromMinutes: window.startMinutes, on: selectedDate)
-
+        var items: [EditablePunch] = [
+            EditablePunch(time: TimeFormatter.date(fromMinutes: window.startMinutes, on: selectedDate))
+        ]
         if let bs = window.breakStartMinutes, let be = window.breakEndMinutes {
-            hasBreakStart = true
-            breakStartDate = TimeFormatter.date(fromMinutes: bs, on: selectedDate)
-            hasBreakEnd = true
-            breakEndDate = TimeFormatter.date(fromMinutes: be, on: selectedDate)
-        } else {
-            hasBreakStart = false
-            hasBreakEnd = false
+            items.append(EditablePunch(time: TimeFormatter.date(fromMinutes: bs, on: selectedDate)))
+            items.append(EditablePunch(time: TimeFormatter.date(fromMinutes: be, on: selectedDate)))
         }
-
-        hasClockOut = true
-        clockOutDate = TimeFormatter.date(fromMinutes: window.endMinutes, on: selectedDate)
+        items.append(EditablePunch(time: TimeFormatter.date(fromMinutes: window.endMinutes, on: selectedDate)))
+        withAnimation(.snappy(duration: 0.2)) {
+            punches = items
+        }
     }
-}
-
-private extension ToggleStyle where Self == SwitchToggleStyle {
-    static var checkboxOrSwitch: SwitchToggleStyle { .switch }
 }

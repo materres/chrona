@@ -162,8 +162,22 @@ private struct HistoryRowView: View {
         if entry.status != .normal && entry.punches.isEmpty {
             return "\(entry.status.title) • \(entry.status.portugueseLabel)"
         }
-        let parts = entry.sortedPunches.map { TimeFormatter.clock($0.minutesFromMidnight) }
-        return parts.isEmpty ? "No punches recorded" : parts.joined(separator: "  •  ")
+        let sorted = entry.sortedPunches
+        guard !sorted.isEmpty else { return "No marks recorded" }
+
+        var segments: [String] = []
+        var idx = 0
+        while idx < sorted.count {
+            let start = TimeFormatter.clock(sorted[idx].minutesFromMidnight)
+            if idx + 1 < sorted.count {
+                let end = TimeFormatter.clock(sorted[idx + 1].minutesFromMidnight)
+                segments.append("\(start)–\(end)")
+            } else {
+                segments.append("\(start)–…")
+            }
+            idx += 2
+        }
+        return segments.joined(separator: "  ·  ")
     }
 
     var body: some View {
@@ -186,13 +200,22 @@ private struct HistoryRowView: View {
                                 .font(.caption2)
                                 .foregroundStyle(.orange)
                         }
+
+                        if entry.punches.count > 4 {
+                            Text("\(entry.punches.count) marks")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(Color.appAccent)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 1)
+                                .background(Capsule().fill(Color.appAccent.opacity(0.14)))
+                        }
                     }
 
                     Text(punchSummary)
                         .font(.caption)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .lineLimit(2)
                 }
 
                 Spacer(minLength: 8)

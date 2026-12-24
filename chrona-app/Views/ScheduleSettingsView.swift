@@ -6,6 +6,8 @@ struct ScheduleSettingsView: View {
 
     @State private var showClearConfirm = false
     @State private var showResetSampleConfirm = false
+    @State private var testNotificationFeedback: String?
+    @State private var notifications = NotificationManager.shared
 
     private let weekdayOrder: [(id: Int, short: String, full: String)] = [
         (2, "Mon", "Monday"),
@@ -21,6 +23,7 @@ struct ScheduleSettingsView: View {
         NavigationStack {
             Form {
                 appearanceSection
+                notificationsSection
                 presetsSection
                 scheduleTimesSection
                 workingDaysSection
@@ -97,6 +100,84 @@ struct ScheduleSettingsView: View {
         }
     }
 
+    private var notificationsSection: some View {
+        Section {
+            Toggle(isOn: notificationsEnabledBinding) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Schedule Notifications")
+                    Text("Get alerted with an \"Add Time Mark\" action button.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            if store.schedule.notificationsEnabled {
+                Toggle("Start Time (\(TimeFormatter.clock(store.schedule.startMinutes)))", isOn: boolBinding(\.notifyOnStart))
+                Toggle("Break Start (\(TimeFormatter.clock(store.schedule.breakStartMinutes)))", isOn: boolBinding(\.notifyOnBreakStart))
+                Toggle("Break End (\(TimeFormatter.clock(store.schedule.breakEndMinutes)))", isOn: boolBinding(\.notifyOnBreakEnd))
+                Toggle("End Work (\(TimeFormatter.clock(store.schedule.endMinutes)))", isOn: boolBinding(\.notifyOnEnd))
+
+                LabeledContent("Weekly Alerts Scheduled", value: "\(notifications.scheduledCount)")
+                    .monospacedDigit()
+
+                if notifications.authorizationStatus == .denied {
+                    HStack(spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                        Text("Notifications are denied in System Settings. Enable them for Chrona to receive alerts.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            Button {
+                Task {
+                    let sent = await notifications.sendTestNotification(delaySeconds: 5)
+                    testNotificationFeedback = sent
+                        ? "Test alert scheduled in 5s. Background or pull down to tap \"Add Time Mark\"."
+                        : "Permission required to send notifications."
+                }
+            } label: {
+                Label("Send Test Notification (5s)", systemImage: "bell.badge.fill")
+            }
+
+            if let feedback = testNotificationFeedback {
+                Text(feedback)
+                    .font(.caption)
+                    .foregroundStyle(Color.appAccent)
+            }
+        } header: {
+            Text("Notifications (Alertas de Ponto)")
+        } footer: {
+            Text("Alerts repeat on your active working days. Expand or hold any alert to tap \"Add Time Mark\" without opening the app.")
+        }
+    }
+
+    private var notificationsEnabledBinding: Binding<Bool> {
+        Binding(
+            get: { store.schedule.notificationsEnabled },
+            set: { newValue in
+                if newValue {
+                    Task {
+                        let granted = await notifications.requestAuthorization()
+                        if granted {
+                            store.schedule.notificationsEnabled = true
+                            await notifications.syncScheduleNotifications(for: store.schedule)
+                        } else {
+                            store.schedule.notificationsEnabled = false
+                        }
+                    }
+                } else {
+                    store.schedule.notificationsEnabled = false
+                    Task {
+                        await notifications.syncScheduleNotifications(for: store.schedule)
+                    }
+                }
+            }
+        )
+    }
+
     private var presetsSection: some View {
         Section("CLT Quick Presets") {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
@@ -114,6 +195,11 @@ struct ScheduleSettingsView: View {
                             var updated = preset.schedule
                             updated.useCLTTolerance = store.schedule.useCLTTolerance
                             updated.trackNightShift = store.schedule.trackNightShift
+                            updated.notificationsEnabled = store.schedule.notificationsEnabled
+                            updated.notifyOnStart = store.schedule.notifyOnStart
+                            updated.notifyOnBreakStart = store.schedule.notifyOnBreakStart
+                            updated.notifyOnBreakEnd = store.schedule.notifyOnBreakEnd
+                            updated.notifyOnEnd = store.schedule.notifyOnEnd
                             store.schedule = updated
                         }
                     } label: {

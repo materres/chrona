@@ -64,6 +64,8 @@ struct DailyEvaluation: Equatable, Sendable {
     let status: DayStatus
     let workedMinutes: Int
     let breakMinutes: Int
+    let longestBreakMinutes: Int
+    let breakCount: Int
     let expectedMinutes: Int
     let rawDeltaMinutes: Int
     let balanceMinutes: Int
@@ -135,74 +137,67 @@ enum CLTRulesEngine {
         let scheduledExpected = scheduleWindow?.netMinutes ?? 0
         let expectedMinutes = entry.status.excusesExpectedHours ? 0 : scheduledExpected
 
-        let clockIn = entry.punch(of: .clockIn)?.minutesFromMidnight
-        let breakStart = entry.punch(of: .breakStart)?.minutesFromMidnight
-        let breakEnd = entry.punch(of: .breakEnd)?.minutesFromMidnight
-        let clockOut = entry.punch(of: .clockOut)?.minutesFromMidnight
+        let sorted = entry.sortedPunches
+        let isComplete = entry.isComplete
 
-        // Determine actual break & worked intervals (supports live in-progress calculation when referenceMinutes is provided).
-        let liveEnd = clockOut ?? referenceMinutes
-        let effectiveBreakEnd: Int? = {
-            if let breakEnd { return breakEnd }
-            if breakStart != nil { return referenceMinutes }
-            return nil
-        }()
-
-        let breakMinutes: Int = {
-            guard let bs = breakStart, let be = effectiveBreakEnd else { return 0 }
-            return max(0, be - bs)
-        }()
-
+        // Pair consecutive punches into worked intervals (supports 2, 4, 6, 8, ... marks).
+        // If there is an odd count of marks, the final open interval runs until referenceMinutes (if provided).
         var workedIntervals: [(Int, Int)] = []
-        if let start = clockIn {
-            if let bs = breakStart {
-                if bs > start {
-                    workedIntervals.append((start, bs))
+        var closedWorkedMinutes = 0
+
+        var idx = 0
+        while idx < sorted.count {
+            let start = sorted[idx].minutesFromMidnight
+            if idx + 1 < sorted.count {
+                let end = sorted[idx + 1].minutesFromMidnight
+                if end > start {
+                    workedIntervals.append((start, end))
+                    closedWorkedMinutes += (end - start)
                 }
-                if let be = breakEnd, let end = liveEnd, end > be {
-                    workedIntervals.append((be, end))
-                }
-            } else if let end = liveEnd, end > start {
-                workedIntervals.append((start, end))
+            } else if let ref = referenceMinutes, ref > start {
+                workedIntervals.append((start, ref))
             }
+            idx += 2
         }
 
+        // Gaps between closed work intervals represent breaks.
+        var breakDurations: [Int] = []
+        var gapIdx = 1
+        while gapIdx + 1 < sorted.count {
+            let breakStart = sorted[gapIdx].minutesFromMidnight
+            let breakEnd = sorted[gapIdx + 1].minutesFromMidnight
+            if breakEnd > breakStart {
+                breakDurations.append(breakEnd - breakStart)
+            }
+            gapIdx += 2
+        }
+
+        // If the day is actively on a break today (even count >= 2, live timer active), include live break?
+        // We compute break total from closed gaps so completed totals remain exact.
+        let totalBreakMinutes = breakDurations.reduce(0, +)
+        let longestBreakMinutes = breakDurations.max() ?? 0
         let workedMinutes = workedIntervals.reduce(0) { $0 + max(0, $1.1 - $1.0) }
 
-        // Art. 73 CLT night work (22:00 - 05:00)
+        // Art. 73 CLT night work (22:00 - 05:00) across all worked intervals.
         let nightClockMinutes = schedule.trackNightShift ? computeNightMinutes(in: workedIntervals) : 0
         let nightReducedBonusMinutes = Int((Double(nightClockMinutes) * nightHourReductionBonusRatio).rounded())
 
-        let isComplete = (clockIn != nil && clockOut != nil) || entry.status != .normal
         var notices: [CLTNotice] = []
 
-        // Calculate raw delta & tolerance only when the day is complete or compensatory off.
-        let rawDelta: Int
-        if isComplete {
-            rawDelta = workedMinutes - expectedMinutes
-        } else {
-            rawDelta = 0
-        }
-
+        // Calculate raw delta & tolerance only when the day is complete (all marks paired or excused status).
+        let rawDelta: Int = isComplete ? (workedMinutes - expectedMinutes) : 0
         var balanceMinutes = rawDelta
         var toleranceApplied = false
 
         if isComplete && schedule.useCLTTolerance && !isSundayOrHoliday {
-            if let window = scheduleWindow, clockIn != nil, clockOut != nil {
-                var deviations: [Int] = []
-                if let actualIn = clockIn {
-                    deviations.append(abs(actualIn - window.startMinutes))
-                }
-                if let actualOut = clockOut {
-                    deviations.append(abs(actualOut - window.endMinutes))
-                }
-                if let schedBS = window.breakStartMinutes, let actualBS = breakStart {
-                    deviations.append(abs(actualBS - schedBS))
-                }
-                if let schedBE = window.breakEndMinutes, let actualBE = breakEnd {
-                    deviations.append(abs(actualBE - schedBE))
-                }
-
+            if let window = scheduleWindow, sorted.count == 4,
+               let schedBS = window.breakStartMinutes, let schedBE = window.breakEndMinutes {
+                let deviations = [
+                    abs(sorted[0].minutesFromMidnight - window.startMinutes),
+                    abs(sorted[1].minutesFromMidnight - schedBS),
+                    abs(sorted[2].minutesFromMidnight - schedBE),
+                    abs(sorted[3].minutesFromMidnight - window.endMinutes)
+                ]
                 let maxSingle = deviations.max() ?? 0
                 let totalDeviation = deviations.reduce(0, +)
 
@@ -232,15 +227,18 @@ enum CLTRulesEngine {
             }
         }
 
-        // Art. 71 CLT intrajornada break check
-        if workedMinutes > 4 * 60 && (clockOut != nil || (breakStart != nil && breakEnd != nil)) {
+        // Art. 71 CLT intrajornada break check (must have a continuous break meeting the minimum).
+        if isComplete && entry.status == .normal && workedMinutes > 4 * 60 {
             let minBreak = WorkSchedule.minimumRequiredBreakMinutes(forWorkedMinutes: workedMinutes)
-            if breakMinutes < minBreak {
+            if longestBreakMinutes < minBreak {
+                let extra = breakDurations.count > 1
+                    ? " (longest continuous: \(TimeFormatter.duration(longestBreakMinutes)), total: \(TimeFormatter.duration(totalBreakMinutes)))"
+                    : ""
                 notices.append(
                     CLTNotice(
                         article: "Art. 71 CLT",
                         title: "Insufficient break time",
-                        detail: "Worked \(TimeFormatter.duration(workedMinutes)) with \(TimeFormatter.duration(breakMinutes)) break (minimum is \(TimeFormatter.duration(minBreak))).",
+                        detail: "Worked \(TimeFormatter.duration(workedMinutes)) with \(TimeFormatter.duration(longestBreakMinutes)) continuous break\(extra); minimum is \(TimeFormatter.duration(minBreak)).",
                         severity: .warning
                     )
                 )
@@ -262,8 +260,8 @@ enum CLTRulesEngine {
 
         // Art. 66 CLT interjornada (11h minimum rest between consecutive days)
         if let prev = previousEntry,
-           let prevOut = prev.punch(of: .clockOut)?.minutesFromMidnight,
-           let currIn = clockIn {
+           let prevOut = prev.lastClockOutMinutes,
+           let currIn = entry.firstClockInMinutes {
             let dayDiff = calendar.dateComponents(
                 [.day],
                 from: calendar.startOfDay(for: prev.date),
@@ -297,19 +295,27 @@ enum CLTRulesEngine {
             )
         }
 
-        // Expected clock-out time for an active workday
+        // Notice if odd number of marks on a past day (missing paired clock-out).
+        if !isComplete && referenceMinutes == nil && !sorted.isEmpty {
+            notices.append(
+                CLTNotice(
+                    article: "Incomplete Marks",
+                    title: "Unpaired time mark",
+                    detail: "\(sorted.count) marks recorded. Add a closing mark to calculate the day's balance.",
+                    severity: .warning
+                )
+            )
+        }
+
+        // Expected clock-out time when actively clocked in (odd punch count).
         let expectedClockOutMinutes: Int? = {
-            guard clockOut == nil, let start = clockIn, expectedMinutes > 0 else { return nil }
-            let plannedBreak = scheduleWindow?.breakMinutes ?? 0
-            let breakToAccount: Int
-            if let bs = breakStart, let be = breakEnd {
-                breakToAccount = max(0, be - bs)
-            } else if let bs = breakStart, let ref = referenceMinutes {
-                breakToAccount = max(plannedBreak, max(0, ref - bs))
-            } else {
-                breakToAccount = plannedBreak
+            guard !isComplete, sorted.count % 2 == 1, let openStart = sorted.last?.minutesFromMidnight, expectedMinutes > 0 else {
+                return nil
             }
-            return start + expectedMinutes + breakToAccount
+            let remainingWork = max(0, expectedMinutes - closedWorkedMinutes)
+            let plannedBreak = scheduleWindow?.breakMinutes ?? 0
+            let remainingPlannedBreak = max(0, plannedBreak - totalBreakMinutes)
+            return openStart + remainingWork + remainingPlannedBreak
         }()
 
         let overtime50 = (isComplete && !isSundayOrHoliday) ? max(0, balanceMinutes) : 0
@@ -321,7 +327,9 @@ enum CLTRulesEngine {
             date: date,
             status: entry.status,
             workedMinutes: workedMinutes,
-            breakMinutes: breakMinutes,
+            breakMinutes: totalBreakMinutes,
+            longestBreakMinutes: longestBreakMinutes,
+            breakCount: breakDurations.count,
             expectedMinutes: expectedMinutes,
             rawDeltaMinutes: rawDelta,
             balanceMinutes: balanceMinutes,

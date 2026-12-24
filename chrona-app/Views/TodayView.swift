@@ -18,6 +18,10 @@ struct TodayView: View {
 
                 ScrollView {
                     VStack(spacing: 20) {
+                        if let actionMessage = NotificationManager.shared.lastActionMessage {
+                            notificationConfirmationBanner(message: actionMessage)
+                        }
+
                         heroCard(entry: entry, eval: eval)
                         actionControls(entry: entry)
 
@@ -34,7 +38,7 @@ struct TodayView: View {
                         }
 
                         quickBalanceCard(summary: overall)
-                        todayTimelineCard(entry: entry)
+                        todayTimelineCard(entry: entry, eval: eval)
                         scheduleSummaryCard()
                     }
                     .padding(.horizontal)
@@ -51,7 +55,7 @@ struct TodayView: View {
                         } label: {
                             Label("Edit Day", systemImage: "square.and.pencil")
                         }
-                        .help("Manually edit today's punches")
+                        .help("Manually edit today's time marks")
                     }
 
                     #if os(iOS)
@@ -72,6 +76,32 @@ struct TodayView: View {
                 .sensoryFeedback(.impact(weight: .medium), trigger: punchFeedbackTrigger)
             }
         }
+    }
+
+    private func notificationConfirmationBanner(message: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "bell.badge.fill")
+                .foregroundStyle(Color.appAccent)
+            Text(message)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.primary)
+            Spacer()
+            Button {
+                withAnimation(.snappy(duration: 0.2)) {
+                    NotificationManager.shared.lastActionMessage = nil
+                }
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color.appAccent.opacity(0.12))
+        )
     }
 
     private func heroCard(entry: WorkEntry, eval: DailyEvaluation) -> some View {
@@ -109,7 +139,7 @@ struct TodayView: View {
 
                     Text(
                         eval.expectedMinutes > 0
-                            ? "of \(TimeFormatter.duration(eval.expectedMinutes)) scheduled"
+                            ? "of \(TimeFormatter.duration(eval.expectedMinutes)) scheduled • \(entry.punches.count) marks"
                             : "Day off / non-working day"
                     )
                     .font(.subheadline)
@@ -132,7 +162,7 @@ struct TodayView: View {
 
             HStack(spacing: 12) {
                 MetricTile(
-                    title: "Break",
+                    title: eval.breakCount > 1 ? "Breaks (\(eval.breakCount))" : "Break",
                     value: TimeFormatter.duration(eval.breakMinutes),
                     subtitle: store.schedule.window(for: Date()).map {
                         "Goal: \(TimeFormatter.duration($0.breakMinutes))"
@@ -142,17 +172,23 @@ struct TodayView: View {
                 )
 
                 MetricTile(
-                    title: eval.isComplete ? "Today Balance" : "Expected Out",
-                    value: eval.isComplete
-                        ? TimeFormatter.signedDuration(eval.balanceMinutes)
-                        : (eval.expectedClockOutMinutes.map { TimeFormatter.clock($0) } ?? "--:--"),
-                    subtitle: eval.isComplete
-                        ? (eval.toleranceApplied ? "Art. 58 tolerance" : "Net delta")
-                        : (remaining > 0 ? "\(TimeFormatter.duration(remaining)) left" : "Target reached"),
-                    symbol: eval.isComplete ? "scale.3d" : "clock.badge.checkmark.fill",
-                    tint: eval.isComplete
-                        ? (eval.balanceMinutes >= 0 ? .appPositive : .appNegative)
-                        : .appAccent
+                    title: entry.isClockedInNow ? "Expected Out" : (entry.isComplete && !entry.punches.isEmpty ? "Today Balance" : "Remaining"),
+                    value: entry.isClockedInNow
+                        ? (eval.expectedClockOutMinutes.map { TimeFormatter.clock($0) } ?? "--:--")
+                        : (entry.isComplete && !entry.punches.isEmpty
+                            ? TimeFormatter.signedDuration(eval.balanceMinutes)
+                            : TimeFormatter.duration(remaining)),
+                    subtitle: entry.isClockedInNow
+                        ? (remaining > 0 ? "\(TimeFormatter.duration(remaining)) left" : "Target reached")
+                        : (entry.isComplete && !entry.punches.isEmpty
+                            ? (eval.toleranceApplied ? "Art. 58 tolerance" : "Net delta")
+                            : "Scheduled today"),
+                    symbol: entry.isClockedInNow ? "clock.badge.checkmark.fill" : "scale.3d",
+                    tint: entry.isClockedInNow
+                        ? .appAccent
+                        : (entry.isComplete && !entry.punches.isEmpty
+                            ? (eval.balanceMinutes >= 0 ? .appPositive : .appNegative)
+                            : .secondary)
                 )
             }
         }
@@ -160,55 +196,39 @@ struct TodayView: View {
     }
 
     private func actionControls(entry: WorkEntry) -> some View {
-        GlassEffectContainer(spacing: 12) {
+        let next = entry.nextPunchSlot
+
+        return GlassEffectContainer(spacing: 12) {
             HStack(spacing: 12) {
-                if let next = entry.nextExpectedPunch {
-                    Button {
-                        withAnimation(.snappy(duration: 0.3)) {
-                            store.recordPunchNow(next)
-                        }
-                        punchFeedbackTrigger += 1
-                    } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: next.symbolName)
-                                .font(.title3.weight(.semibold))
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(next.title)
-                                    .font(.headline)
-                                Text(next.portugueseHint)
-                                    .font(.caption2)
-                                    .opacity(0.85)
-                            }
-                            Spacer(minLength: 0)
-                            Text(TimeFormatter.clock(TimeFormatter.minutes(from: Date())))
-                                .font(.subheadline.weight(.semibold))
-                                .monospacedDigit()
-                                .opacity(0.9)
-                        }
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 12)
-                        .frame(maxWidth: .infinity)
+                Button {
+                    withAnimation(.snappy(duration: 0.3)) {
+                        store.addTimeMarkNow()
                     }
-                    .buttonStyle(.glassProminent)
-                    .tint(buttonTint(for: next))
-                    .glassEffectID("primary-punch", in: glassNamespace)
-                } else {
-                    Button {
-                        showEditor = true
-                    } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.title3.weight(.semibold))
-                            Text("Day Complete — Edit Punches")
+                    punchFeedbackTrigger += 1
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: next.symbolName)
+                            .font(.title3.weight(.semibold))
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(next.title)
                                 .font(.headline)
+                            Text(next.portugueseHint)
+                                .font(.caption2)
+                                .opacity(0.85)
                         }
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 14)
-                        .frame(maxWidth: .infinity)
+                        Spacer(minLength: 0)
+                        Text(TimeFormatter.clock(TimeFormatter.minutes(from: Date())))
+                            .font(.subheadline.weight(.semibold))
+                            .monospacedDigit()
+                            .opacity(0.9)
                     }
-                    .buttonStyle(.glass)
-                    .glassEffectID("primary-punch", in: glassNamespace)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity)
                 }
+                .buttonStyle(.glassProminent)
+                .tint(buttonTint(for: next))
+                .glassEffectID("primary-punch", in: glassNamespace)
 
                 if !entry.punches.isEmpty {
                     Button {
@@ -223,8 +243,8 @@ struct TodayView: View {
                             .padding(12)
                     }
                     .buttonStyle(.glass)
-                    .help("Undo last punch")
-                    .accessibilityLabel("Undo last punch")
+                    .help("Undo last time mark")
+                    .accessibilityLabel("Undo last time mark")
                     .glassEffectID("undo-punch", in: glassNamespace)
                 }
             }
@@ -268,55 +288,104 @@ struct TodayView: View {
         .buttonStyle(.plain)
     }
 
-    private func todayTimelineCard(entry: WorkEntry) -> some View {
+    private func todayTimelineCard(entry: WorkEntry, eval: DailyEvaluation) -> some View {
+        let sorted = entry.sortedPunches
         let window = store.schedule.window(for: Date())
 
         return VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Today's Punches")
-                    .font(.headline)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Today's Time Marks")
+                        .font(.headline)
+                    Text(sorted.isEmpty ? "No marks recorded yet" : "\(sorted.count) recorded • Supports 6, 8+ marks")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 Spacer()
-                Button("Adjust") {
+                Button("Edit") {
                     showEditor = true
                 }
                 .font(.subheadline.weight(.medium))
             }
 
-            VStack(spacing: 10) {
-                ForEach(PunchType.allCases) { type in
-                    let actual = entry.punch(of: type)?.minutesFromMidnight
-                    let scheduled = scheduledMinutes(for: type, in: window)
+            if sorted.isEmpty {
+                let defaultSlots: [(String, String, Int?, String)] = [
+                    ("Clock In", "Entrada", window?.startMinutes, "sunrise.fill"),
+                    ("Break Start", "Início Intervalo", window?.breakStartMinutes, "cup.and.saucer.fill"),
+                    ("Break End", "Fim Intervalo", window?.breakEndMinutes, "arrow.uturn.forward.circle.fill"),
+                    ("Clock Out", "Saída", window?.endMinutes, "sunset.fill")
+                ]
 
-                    HStack(spacing: 12) {
-                        Image(systemName: type.symbolName)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(actual != nil ? Color.appAccent : .secondary)
-                            .frame(width: 30, height: 30)
-                            .background(
-                                Circle()
-                                    .fill((actual != nil ? Color.appAccent : Color.secondary).opacity(0.12))
-                            )
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(type.title)
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(.primary)
-                            Text(scheduled.map { "Scheduled \(TimeFormatter.clock($0)) • \(type.portugueseHint)" } ?? type.portugueseHint)
-                                .font(.caption)
+                VStack(spacing: 10) {
+                    ForEach(Array(defaultSlots.enumerated()), id: \.offset) { _, item in
+                        HStack(spacing: 12) {
+                            Image(systemName: item.3)
+                                .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.secondary)
+                                .frame(width: 30, height: 30)
+                                .background(Circle().fill(Color.secondary.opacity(0.12)))
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.0)
+                                    .font(.subheadline.weight(.medium))
+                                Text(item.2.map { "Scheduled \(TimeFormatter.clock($0)) • \(item.1)" } ?? item.1)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer()
+
+                            Text("--:--")
+                                .font(.subheadline.weight(.medium))
+                                .monospacedDigit()
+                                .foregroundStyle(.tertiary)
                         }
+                        .padding(10)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(Color.appSubtleFill)
+                        )
+                    }
+                }
+            } else {
+                VStack(spacing: 10) {
+                    ForEach(Array(sorted.enumerated()), id: \.element.id) { index, punch in
+                        let slot = PunchSlotInfo.describe(
+                            index: index,
+                            totalCount: sorted.count,
+                            isDayComplete: entry.isComplete
+                        )
+                        let scheduled = scheduledMinutes(forIndex: index, total: sorted.count, in: window)
 
-                        Spacer()
+                        HStack(spacing: 12) {
+                            Image(systemName: slot.symbolName)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(slot.isClockIn ? Color.appAccent : .orange)
+                                .frame(width: 30, height: 30)
+                                .background(
+                                    Circle()
+                                        .fill((slot.isClockIn ? Color.appAccent : Color.orange).opacity(0.14))
+                                )
 
-                        if let actual {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(slot.title)
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(.primary)
+                                Text(scheduled.map { "Scheduled \(TimeFormatter.clock($0)) • \(slot.portugueseHint)" } ?? slot.portugueseHint)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer()
+
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text(TimeFormatter.clock(actual))
+                                Text(TimeFormatter.clock(punch.minutesFromMidnight))
                                     .font(.subheadline.weight(.bold))
                                     .monospacedDigit()
                                     .foregroundStyle(.primary)
 
                                 if let scheduled {
-                                    let diff = actual - scheduled
+                                    let diff = punch.minutesFromMidnight - scheduled
                                     if diff != 0 {
                                         Text("\(diff > 0 ? "+" : "")\(diff)m")
                                             .font(.caption2.weight(.medium))
@@ -327,20 +396,22 @@ struct TodayView: View {
                                             .font(.caption2)
                                             .foregroundStyle(Color.appPositive)
                                     }
+                                } else if index > 0 {
+                                    let span = punch.minutesFromMidnight - sorted[index - 1].minutesFromMidnight
+                                    if span > 0 {
+                                        Text(slot.isClockIn ? "Break \(TimeFormatter.duration(span))" : "Worked \(TimeFormatter.duration(span))")
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                             }
-                        } else {
-                            Text("--:--")
-                                .font(.subheadline.weight(.medium))
-                                .monospacedDigit()
-                                .foregroundStyle(.tertiary)
                         }
+                        .padding(10)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(Color.appSubtleFill)
+                        )
                     }
-                    .padding(10)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(Color.appSubtleFill)
-                    )
                 }
             }
         }
@@ -362,24 +433,30 @@ struct TodayView: View {
             Spacer()
 
             VStack(alignment: .trailing, spacing: 4) {
-                Text("Break / Weekly")
+                Text("Alerts / Weekly")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
-                Text("\(TimeFormatter.duration(s.breakDurationMinutes)) • \(TimeFormatter.duration(s.weeklyMinutes))/wk")
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
+                HStack(spacing: 6) {
+                    Image(systemName: s.notificationsEnabled ? "bell.badge.fill" : "bell.slash")
+                        .font(.caption)
+                        .foregroundStyle(s.notificationsEnabled ? Color.appAccent : .secondary)
+                    Text("\(TimeFormatter.duration(s.weeklyMinutes))/wk")
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                }
             }
         }
         .appCard(cornerRadius: 18, padding: 14)
     }
 
-    private func scheduledMinutes(for type: PunchType, in window: DayScheduleWindow?) -> Int? {
-        guard let window else { return nil }
-        switch type {
-        case .clockIn: return window.startMinutes
-        case .breakStart: return window.breakStartMinutes
-        case .breakEnd: return window.breakEndMinutes
-        case .clockOut: return window.endMinutes
+    private func scheduledMinutes(forIndex index: Int, total: Int, in window: DayScheduleWindow?) -> Int? {
+        guard let window, total <= 4 else { return nil }
+        switch index {
+        case 0: return window.startMinutes
+        case 1: return total == 2 ? nil : window.breakStartMinutes
+        case 2: return window.breakEndMinutes
+        case 3: return window.endMinutes
+        default: return nil
         }
     }
 
@@ -387,24 +464,21 @@ struct TodayView: View {
         if entry.status != .normal {
             return (entry.status.title, .blue)
         }
-        if entry.isComplete {
-            return ("Shift Completed", .appPositive)
-        }
-        if entry.isOnBreakNow {
-            return ("On Break", .orange)
-        }
         if entry.isClockedInNow {
             return ("Working", .appAccent)
+        }
+        if entry.isOnBreakNow {
+            let count = entry.punches.count
+            return (count >= 4 ? "Paused (\(count) marks)" : "On Break", .orange)
         }
         return ("Not Started", .secondary)
     }
 
-    private func buttonTint(for punch: PunchType) -> Color {
-        switch punch {
-        case .clockIn: .appAccent
-        case .breakStart: Color(red: 0.85, green: 0.45, blue: 0.0)
-        case .breakEnd: .blue
-        case .clockOut: .indigo
+    private func buttonTint(for slot: PunchSlotInfo) -> Color {
+        if slot.isClockIn {
+            return slot.index == 0 ? .appAccent : .blue
+        } else {
+            return slot.index == 1 ? Color(red: 0.85, green: 0.45, blue: 0.0) : .indigo
         }
     }
 }

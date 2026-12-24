@@ -1,7 +1,13 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct MyApp: App {
+    init() {
+        UNUserNotificationCenter.current().delegate = NotificationManager.shared
+        NotificationManager.shared.registerCategoriesIfNeeded()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

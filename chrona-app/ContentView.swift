@@ -8,6 +8,7 @@ enum AppTab: String, Hashable {
 }
 
 struct ContentView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var store: TimeTrackerStore
     @State private var selectedTab: AppTab = .today
     @AppStorage("appearanceMode") private var appearanceModeRaw: String = AppearanceMode.system.rawValue
@@ -59,6 +60,17 @@ struct ContentView: View {
         .tabViewStyle(.sidebarAdaptable)
         .tint(.appAccent)
         .preferredColorScheme(mode.colorScheme)
+        .task {
+            NotificationManager.shared.configure(store: store)
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                store.reloadFromPersistence()
+                Task {
+                    await NotificationManager.shared.refreshStatus()
+                }
+            }
+        }
     }
 }
 
