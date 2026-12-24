@@ -20,18 +20,22 @@ final class TimeTrackerStore {
     var schedule: WorkSchedule {
         didSet {
             save()
-            if persistenceURL != nil && schedule != oldValue {
-                let updated = schedule
-                Task {
-                    await NotificationManager.shared.syncScheduleNotifications(for: updated)
-                }
+        if persistenceURL != nil && schedule != oldValue {
+            let updated = schedule
+            Task {
+                await NotificationManager.shared.syncScheduleNotifications(for: updated)
             }
+            WatchSyncManager.shared.pushSnapshot()
+        }
         }
     }
 
     var entries: [WorkEntry] {
         didSet {
             save()
+            if persistenceURL != nil {
+                WatchSyncManager.shared.pushSnapshot()
+            }
         }
     }
 
@@ -101,15 +105,26 @@ final class TimeTrackerStore {
     @discardableResult
     func addTimeMarkNow() -> PunchRecord {
         let nowMinutes = TimeFormatter.minutes(from: Date(), calendar: calendar)
-        var entry = todayEntry
+        return addTimeMark(dateKey: todayKey, minutes: nowMinutes)
+    }
+
+    /// Appends a new time mark at an explicit dateKey and minute (used by Watch sync & background actions).
+    @discardableResult
+    func addTimeMark(dateKey: String, minutes: Int) -> PunchRecord {
+        var entry = entry(for: dateKey) ?? WorkEntry(dateKey: dateKey)
         entry.status = .normal
+
+        // Avoid duplicate mark if an offline queue retries the exact same minute.
+        if let existing = entry.sortedPunches.first(where: { $0.minutesFromMidnight == minutes }) {
+            return existing
+        }
 
         // Handle overnight punch slightly past midnight when the previous mark is late evening.
         let adjustedMinutes: Int
-        if let last = entry.sortedPunches.last, nowMinutes < last.minutesFromMidnight && (last.minutesFromMidnight - nowMinutes) > 360 {
-            adjustedMinutes = nowMinutes + 1440
+        if let last = entry.sortedPunches.last, minutes < last.minutesFromMidnight && (last.minutesFromMidnight - minutes) > 360 {
+            adjustedMinutes = minutes + 1440
         } else {
-            adjustedMinutes = nowMinutes
+            adjustedMinutes = minutes
         }
 
         entry.addPunch(minutes: adjustedMinutes)

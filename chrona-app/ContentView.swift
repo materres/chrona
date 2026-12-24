@@ -62,10 +62,12 @@ struct ContentView: View {
         .preferredColorScheme(mode.colorScheme)
         .task {
             NotificationManager.shared.configure(store: store)
+            WatchSyncManager.shared.configure(store: store)
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 store.reloadFromPersistence()
+                WatchSyncManager.shared.pushSnapshot()
                 Task {
                     await NotificationManager.shared.refreshStatus()
                 }
