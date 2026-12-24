@@ -139,7 +139,8 @@ struct BalanceView: View {
                     ForEach(chronological, id: \.dateKey) { eval in
                         BarMark(
                             x: .value("Day", eval.date, unit: .day),
-                            y: .value("Hours", Double(eval.workedMinutes) / 60.0)
+                            y: .value("Hours", Double(eval.workedMinutes) / 60.0),
+                            width: .ratio(0.68)
                         )
                         .foregroundStyle(barColor(for: eval))
                         .cornerRadius(6)
@@ -157,11 +158,14 @@ struct BalanceView: View {
                     }
                 }
                 .chartXAxis {
-                    AxisMarks(values: .stride(by: .day)) { value in
-                        AxisValueLabel {
+                    AxisMarks(values: .automatic(desiredCount: 5)) { value in
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 3]))
+                            .foregroundStyle(Color.secondary.opacity(0.2))
+                        AxisValueLabel(centered: true) {
                             if let date = value.as(Date.self) {
                                 Text(date.formatted(.dateTime.day().month(.abbreviated)))
                                     .font(.caption2)
+                                    .fixedSize()
                             }
                         }
                     }
@@ -307,4 +311,14 @@ struct BalanceView: View {
             Text(label)
         }
     }
+}
+
+#Preview("Balance - Light") {
+    BalanceView(store: .preview(), appearanceMode: .constant(.light))
+        .preferredColorScheme(.light)
+}
+
+#Preview("Balance - Dark") {
+    BalanceView(store: .preview(), appearanceMode: .constant(.dark))
+        .preferredColorScheme(.dark)
 }

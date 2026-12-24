@@ -319,3 +319,13 @@ struct ScheduleSettingsView: View {
         )
     }
 }
+
+#Preview("Settings - Light") {
+    ScheduleSettingsView(store: .preview(), appearanceMode: .constant(.light))
+        .preferredColorScheme(.light)
+}
+
+#Preview("Settings - Dark") {
+    ScheduleSettingsView(store: .preview(), appearanceMode: .constant(.dark))
+        .preferredColorScheme(.dark)
+}

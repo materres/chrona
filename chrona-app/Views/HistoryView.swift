@@ -54,7 +54,6 @@ struct HistoryView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 filterBar
-                    .padding(.horizontal)
                     .padding(.vertical, 8)
                     .background(Color.appCanvasBackground)
 
@@ -151,6 +150,7 @@ struct HistoryView: View {
                 }
             }
         }
+        .contentMargins(.horizontal, 16, for: .scrollContent)
     }
 }
 
@@ -221,4 +221,14 @@ private struct HistoryRowView: View {
         .padding(.vertical, 4)
         .contentShape(Rectangle())
     }
+}
+
+#Preview("History - Light") {
+    HistoryView(store: .preview(), appearanceMode: .constant(.light))
+        .preferredColorScheme(.light)
+}
+
+#Preview("History - Dark") {
+    HistoryView(store: .preview(), appearanceMode: .constant(.dark))
+        .preferredColorScheme(.dark)
 }
