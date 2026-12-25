@@ -3,7 +3,6 @@ import Charts
 
 struct BalanceView: View {
     let store: TimeTrackerStore
-    @Binding var appearanceMode: AppearanceMode
 
     @State private var selectedRange: BalanceRange = .month
     @State private var editingEntry: WorkEntry?
@@ -44,11 +43,6 @@ struct BalanceView: View {
             }
             .background(Color.appCanvasBackground)
             .navigationTitle("Balance")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    ThemeSwitcherButton(appearanceMode: $appearanceMode)
-                }
-            }
             .sheet(item: $editingEntry) { entry in
                 EntryEditorSheet(store: store, date: entry.date, existingEntry: entry)
             }
@@ -334,11 +328,11 @@ struct BalanceView: View {
 }
 
 #Preview("Balance - Light") {
-    BalanceView(store: .preview(), appearanceMode: .constant(.light))
+    BalanceView(store: .preview())
         .preferredColorScheme(.light)
 }
 
 #Preview("Balance - Dark") {
-    BalanceView(store: .preview(), appearanceMode: .constant(.dark))
+    BalanceView(store: .preview())
         .preferredColorScheme(.dark)
 }

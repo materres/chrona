@@ -34,11 +34,6 @@ struct ScheduleSettingsView: View {
             }
             .formStyle(.grouped)
             .navigationTitle("Schedule & Settings")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    ThemeSwitcherButton(appearanceMode: $appearanceMode)
-                }
-            }
             .confirmationDialog(
                 "Replace current history with sample CLT entries?",
                 isPresented: $showResetSampleConfirm,
@@ -97,7 +92,7 @@ struct ScheduleSettingsView: View {
         } header: {
             Text("Appearance (Light / Dark)")
         } footer: {
-            Text("Switch between Light, Dark, or System appearance anytime from the toolbar icon or here.")
+            Text("Switch between Light, Dark, or System appearance.")
         }
     }
 

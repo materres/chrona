@@ -2,7 +2,6 @@ import SwiftUI
 
 struct TimeOffCalendarView: View {
     let store: TimeTrackerStore
-    @Binding var appearanceMode: AppearanceMode
 
     @State private var displayedMonth: Date = Calendar.current.startOfDay(for: Date())
     @State private var sheetRequest: TimeOffSheetRequest?
@@ -73,24 +72,6 @@ struct TimeOffCalendarView: View {
             }
             .background(Color.appCanvasBackground)
             .navigationTitle("Calendar")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        sheetRequest = TimeOffSheetRequest(existingPeriod: nil, initialDate: Date())
-                    } label: {
-                        Label("Add Period", systemImage: "plus")
-                    }
-                    .help("Add a vacation or shutdown period")
-                }
-
-                #if os(iOS)
-                ToolbarSpacer(.fixed, placement: .primaryAction)
-                #endif
-
-                ToolbarItem(placement: .primaryAction) {
-                    ThemeSwitcherButton(appearanceMode: $appearanceMode)
-                }
-            }
             .sheet(item: $sheetRequest) { request in
                 TimeOffPeriodSheet(
                     store: store,
@@ -561,11 +542,11 @@ struct TimeOffPeriodSheet: View {
 }
 
 #Preview("Calendar - Light") {
-    TimeOffCalendarView(store: .preview(), appearanceMode: .constant(.light))
+    TimeOffCalendarView(store: .preview())
         .preferredColorScheme(.light)
 }
 
 #Preview("Calendar - Dark") {
-    TimeOffCalendarView(store: .preview(), appearanceMode: .constant(.dark))
+    TimeOffCalendarView(store: .preview())
         .preferredColorScheme(.dark)
 }

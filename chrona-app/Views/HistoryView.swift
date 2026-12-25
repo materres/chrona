@@ -12,7 +12,6 @@ enum HistoryFilter: String, CaseIterable, Identifiable {
 
 struct HistoryView: View {
     let store: TimeTrackerStore
-    @Binding var appearanceMode: AppearanceMode
 
     @State private var searchText = ""
     @State private var selectedFilter: HistoryFilter = .all
@@ -60,11 +59,19 @@ struct HistoryView: View {
                 let items = filteredEntries
 
                 if items.isEmpty {
-                    ContentUnavailableView(
-                        "No Matching Records",
-                        systemImage: "clock.badge.questionmark",
-                        description: Text("Try another filter or add a workday using the + button.")
-                    )
+                    ContentUnavailableView {
+                        Label("No Matching Records", systemImage: "clock.badge.questionmark")
+                    } description: {
+                        Text("Try another filter or log a workday below.")
+                    } actions: {
+                        Button {
+                            showNewEntrySheet = true
+                        } label: {
+                            Label("Log Workday", systemImage: "plus")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.appAccent)
+                    }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.appCanvasBackground)
                 } else {
@@ -95,24 +102,6 @@ struct HistoryView: View {
             .background(Color.appCanvasBackground)
             .navigationTitle("History")
             .searchable(text: $searchText, prompt: "Search notes, date, or status")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        showNewEntrySheet = true
-                    } label: {
-                        Label("Add Day", systemImage: "plus")
-                    }
-                    .help("Log a new workday")
-                }
-
-                #if os(iOS)
-                ToolbarSpacer(.fixed, placement: .primaryAction)
-                #endif
-
-                ToolbarItem(placement: .primaryAction) {
-                    ThemeSwitcherButton(appearanceMode: $appearanceMode)
-                }
-            }
             .sheet(isPresented: $showNewEntrySheet) {
                 EntryEditorSheet(store: store, date: Date(), existingEntry: nil)
             }
@@ -125,6 +114,21 @@ struct HistoryView: View {
     private var filterBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
+                Button {
+                    showNewEntrySheet = true
+                } label: {
+                    Label("Log Day", systemImage: "plus")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.appAccent)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 7)
+                        .background(
+                            Capsule()
+                                .fill(Color.appAccent.opacity(0.14))
+                        )
+                }
+                .buttonStyle(.plain)
+
                 ForEach(HistoryFilter.allCases) { filter in
                     let isSelected = selectedFilter == filter
                     Button {
@@ -247,11 +251,11 @@ private struct HistoryRowView: View {
 }
 
 #Preview("History - Light") {
-    HistoryView(store: .preview(), appearanceMode: .constant(.light))
+    HistoryView(store: .preview())
         .preferredColorScheme(.light)
 }
 
 #Preview("History - Dark") {
-    HistoryView(store: .preview(), appearanceMode: .constant(.dark))
+    HistoryView(store: .preview())
         .preferredColorScheme(.dark)
 }

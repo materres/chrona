@@ -32,30 +32,20 @@ struct ContentView: View {
             Tab("Today", systemImage: "clock.badge.checkmark", value: AppTab.today) {
                 TodayView(
                     store: store,
-                    appearanceMode: appearanceModeBinding,
                     onOpenBalance: { selectedTab = .balance }
                 )
             }
 
             Tab("Balance", systemImage: "chart.bar.fill", value: AppTab.balance) {
-                BalanceView(
-                    store: store,
-                    appearanceMode: appearanceModeBinding
-                )
+                BalanceView(store: store)
             }
 
             Tab("History", systemImage: "list.bullet.rectangle.portrait", value: AppTab.history) {
-                HistoryView(
-                    store: store,
-                    appearanceMode: appearanceModeBinding
-                )
+                HistoryView(store: store)
             }
 
             Tab("Calendar", systemImage: "calendar", value: AppTab.calendar) {
-                TimeOffCalendarView(
-                    store: store,
-                    appearanceMode: appearanceModeBinding
-                )
+                TimeOffCalendarView(store: store)
             }
 
             Tab("Settings", systemImage: "slider.horizontal.3", value: AppTab.settings) {

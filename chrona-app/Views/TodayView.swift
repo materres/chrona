@@ -2,7 +2,6 @@ import SwiftUI
 
 struct TodayView: View {
     let store: TimeTrackerStore
-    @Binding var appearanceMode: AppearanceMode
     let onOpenBalance: () -> Void
 
     @State private var showEditor = false
@@ -52,24 +51,6 @@ struct TodayView: View {
                 }
                 .background(Color.appCanvasBackground)
                 .navigationTitle("Today")
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button {
-                            showEditor = true
-                        } label: {
-                            Label("Edit Day", systemImage: "square.and.pencil")
-                        }
-                        .help("Manually edit today's time marks")
-                    }
-
-                    #if os(iOS)
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
-                    #endif
-
-                    ToolbarItem(placement: .primaryAction) {
-                        ThemeSwitcherButton(appearanceMode: $appearanceMode)
-                    }
-                }
                 .sheet(isPresented: $showEditor) {
                     EntryEditorSheet(
                         store: store,
