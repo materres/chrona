@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import WidgetKit
 
 enum BalanceRange: String, CaseIterable, Identifiable {
     case week = "Week"
@@ -9,16 +10,12 @@ enum BalanceRange: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-private struct PersistedPayload: Codable {
-    var schedule: WorkSchedule
-    var entries: [WorkEntry]
-}
-
 @Observable
 @MainActor
 final class TimeTrackerStore {
     var schedule: WorkSchedule {
         didSet {
+            guard !isReloadingFromDisk else { return }
             save()
             if persistenceURL != nil && schedule != oldValue {
                 let updated = schedule
@@ -28,12 +25,14 @@ final class TimeTrackerStore {
                     await NotificationManager.shared.syncProgressNotifications(entry: today, schedule: updated)
                 }
                 WatchSyncManager.shared.pushSnapshot()
+                WidgetCenter.shared.reloadTimelines(ofKind: ChronaWidgetConstants.widgetKind)
             }
         }
     }
 
     var entries: [WorkEntry] {
         didSet {
+            guard !isReloadingFromDisk else { return }
             save()
             if persistenceURL != nil {
                 let today = todayEntry
@@ -42,38 +41,63 @@ final class TimeTrackerStore {
                     await NotificationManager.shared.syncProgressNotifications(entry: today, schedule: currentSchedule)
                 }
                 WatchSyncManager.shared.pushSnapshot()
+                WidgetCenter.shared.reloadTimelines(ofKind: ChronaWidgetConstants.widgetKind)
             }
         }
     }
 
     private let persistenceURL: URL?
     private let calendar: Calendar
+    private var isReloadingFromDisk = false
+    nonisolated(unsafe) private var isObservingDarwinNotification = false
 
     init(usePersistence: Bool = true, calendar: Calendar = .current) {
         self.calendar = calendar
 
         if usePersistence {
-            let fileManager = FileManager.default
-            if let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
-                let directory = appSupport.appendingPathComponent("PontoCLT", isDirectory: true)
-                try? fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
-                self.persistenceURL = directory.appendingPathComponent("state.json")
-            } else {
-                self.persistenceURL = nil
-            }
+            SharedPersistence.migrateLegacyIfNeeded()
+            self.persistenceURL = SharedPersistence.persistenceURL()
         } else {
             self.persistenceURL = nil
         }
 
-        if let url = self.persistenceURL,
-           let data = try? Data(contentsOf: url),
-           let payload = try? JSONDecoder().decode(PersistedPayload.self, from: data) {
+        if let payload = SharedPersistence.load(from: self.persistenceURL) {
             self.schedule = payload.schedule
             self.entries = payload.entries.sorted { $0.dateKey > $1.dateKey }
         } else {
             self.schedule = .defaultCLT8x40
             self.entries = Self.makeSampleEntries(schedule: .defaultCLT8x40, calendar: calendar)
             save()
+        }
+
+        if self.persistenceURL != nil {
+            let observer = Unmanaged.passUnretained(self).toOpaque()
+            CFNotificationCenterAddObserver(
+                CFNotificationCenterGetDarwinNotifyCenter(),
+                observer,
+                { _, observer, _, _, _ in
+                    guard let observer else { return }
+                    let store = Unmanaged<TimeTrackerStore>.fromOpaque(observer).takeUnretainedValue()
+                    Task { @MainActor in
+                        store.reloadFromPersistence()
+                    }
+                },
+                ChronaWidgetConstants.dataDidChangeNotification as CFString,
+                nil,
+                .deliverImmediately
+            )
+            self.isObservingDarwinNotification = true
+        }
+    }
+
+    deinit {
+        if isObservingDarwinNotification {
+            CFNotificationCenterRemoveObserver(
+                CFNotificationCenterGetDarwinNotifyCenter(),
+                Unmanaged.passUnretained(self).toOpaque(),
+                CFNotificationName(ChronaWidgetConstants.dataDidChangeNotification as CFString),
+                nil
+            )
         }
     }
 
@@ -241,21 +265,40 @@ final class TimeTrackerStore {
     }
 
     func reloadFromPersistence() {
-        guard let url = persistenceURL,
-              let data = try? Data(contentsOf: url),
-              let payload = try? JSONDecoder().decode(PersistedPayload.self, from: data) else {
+        guard let persistenceURL,
+              let payload = SharedPersistence.load(from: persistenceURL) else {
             return
         }
-        self.schedule = payload.schedule
-        self.entries = payload.entries.sorted { $0.dateKey > $1.dateKey }
+        let sortedEntries = payload.entries.sorted { $0.dateKey > $1.dateKey }
+        let scheduleChanged = payload.schedule != self.schedule
+        let entriesChanged = sortedEntries != self.entries
+        guard scheduleChanged || entriesChanged else { return }
+
+        isReloadingFromDisk = true
+        defer { isReloadingFromDisk = false }
+
+        if scheduleChanged {
+            self.schedule = payload.schedule
+        }
+        if entriesChanged {
+            self.entries = sortedEntries
+        }
+
+        let updatedSchedule = self.schedule
+        let today = self.todayEntry
+        Task {
+            if scheduleChanged {
+                await NotificationManager.shared.syncScheduleNotifications(for: updatedSchedule)
+            }
+            await NotificationManager.shared.syncProgressNotifications(entry: today, schedule: updatedSchedule)
+        }
+        WatchSyncManager.shared.pushSnapshot()
     }
 
     private func save() {
-        guard let url = persistenceURL else { return }
+        guard let persistenceURL else { return }
         let payload = PersistedPayload(schedule: schedule, entries: entries)
-        if let data = try? JSONEncoder().encode(payload) {
-            try? data.write(to: url, options: .atomic)
-        }
+        SharedPersistence.save(payload, to: persistenceURL)
     }
 
     /// Generates realistic past-2-week CLT work history including 4-mark, 6-mark, tolerance, deficit, and warning days.

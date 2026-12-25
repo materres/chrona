@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 struct ScheduleSettingsView: View {
     let store: TimeTrackerStore
