@@ -17,19 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "DF5654A030DD3BE900AEA8A2"
                BuildableName = "ChronaWatch Watch App.app"
-               ReferencedContainer = "container:chrona-app.xcodeproj">
-            </BuildableReference>
-         </BuildActionEntry>
-         <BuildActionEntry
-            buildForTesting = "YES"
-            buildForRunning = "YES"
-            buildForProfiling = "YES"
-            buildForArchiving = "YES"
-            buildForAnalyzing = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "DF56549B30DD3BE900AEA8A2"
-               BuildableName = "ChronaWatch.app"
+               BlueprintName = "ChronaWatch Watch App"
                ReferencedContainer = "container:chrona-app.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -73,6 +61,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "DF5654A030DD3BE900AEA8A2"
             BuildableName = "ChronaWatch Watch App.app"
+            BlueprintName = "ChronaWatch Watch App"
             ReferencedContainer = "container:chrona-app.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -89,6 +78,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "DF5654A030DD3BE900AEA8A2"
             BuildableName = "ChronaWatch Watch App.app"
+            BlueprintName = "ChronaWatch Watch App"
             ReferencedContainer = "container:chrona-app.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

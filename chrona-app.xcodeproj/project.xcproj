@@ -35,8 +35,7 @@
       "children": [
         { "path": "<PRODUCTS>/chrona-app.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/ChronaWidgetExtension.appex", "id": "DF5654B130DD3BE900AEA8A2", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "chrona-app/copy/Embed Foundation Extensions", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
-        { "path": "<PRODUCTS>/ChronaWatch.app", "id": "DF56549C30DD3BE900AEA8A2", "type": "wrapper.application", "index": false, "target-membership": [ "chrona-app/resources" ] },
-        { "path": "<PRODUCTS>/ChronaWatch Watch App.app", "id": "DF5654A130DD3BE900AEA8A2", "type": "wrapper.application", "index": false, "target-membership": [ { "build-phase": "ChronaWatch/copy/Embed Watch Content", "header-preservation": "remove-on-copy" } ] },
+        { "path": "<PRODUCTS>/ChronaWatch Watch App.app", "id": "DF5654A130DD3BE900AEA8A2", "type": "wrapper.application", "index": false, "target-membership": [ { "build-phase": "chrona-app/copy/Embed Watch Content", "platforms": [ "ios" ], "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
       ],
     },
   ],
@@ -47,7 +46,7 @@
       "product": "Products/chrona-app.app",
       "product-type": "application",
       "dependencies": [
-        "ChronaWatch",
+        { "target": "ChronaWatch Watch App", "platforms": [ "ios" ] },
         "ChronaWidgetExtension",
       ],
       "build-phases": [
@@ -58,6 +57,11 @@
           "kind": "copy",
           "name": "Embed Foundation Extensions",
           "bundle-base-path": "plugins-directory",
+        }, {
+          "kind": "copy",
+          "name": "Embed Watch Content",
+          "bundle-base-path": "build-products-directory",
+          "relative-path": "$(CONTENTS_FOLDER_PATH)/Watch",
         },
       ],
       "build-settings": {
@@ -99,37 +103,6 @@
         "TARGETED_DEVICE_FAMILY": "1,2,7",
       },
     }, {
-      "name": "ChronaWatch",
-      "id": "DF56549B30DD3BE900AEA8A2",
-      "product": "Products/ChronaWatch.app",
-      "product-type": "application.watchapp2-container",
-      "dependencies": [
-        "ChronaWatch Watch App",
-      ],
-      "build-phases": [
-        "resources",
-        {
-          "kind": "copy",
-          "name": "Embed Watch Content",
-          "bundle-base-path": "build-products-directory",
-          "relative-path": "$(CONTENTS_FOLDER_PATH)/Watch",
-        },
-      ],
-      "build-settings": {
-        "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "1",
-        "DEVELOPMENT_TEAM": "Z5KR4Q5RMP",
-        "INFOPLIST_KEY_CFBundleDisplayName": "ChronaWatch",
-        "MARKETING_VERSION": "1.0",
-        "PRODUCT_BUNDLE_IDENTIFIER": "com.marcoterrespersonalteam.ChronaWatch",
-        "PRODUCT_NAME": "$(TARGET_NAME)",
-        "SDKROOT": "iphoneos",
-        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
-        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
-        "SWIFT_VERSION": "5.0",
-        "VALIDATE_PRODUCT[config=Release]": "YES",
-      },
-    }, {
       "name": "ChronaWatch Watch App",
       "id": "DF5654A030DD3BE900AEA8A2",
       "product": "Products/ChronaWatch Watch App.app",
@@ -157,7 +130,7 @@
         ],
         "LM_SKIP_METADATA_EXTRACTION": "YES",
         "MARKETING_VERSION": "1.0",
-        "PRODUCT_BUNDLE_IDENTIFIER": "com.marcoterrespersonalteam.ChronaWatchWatchApp",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.marcoterrespersonalteam.chronaapp.watchkitapp",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "SDKROOT": "watchos",
         "SKIP_INSTALL": "YES",
@@ -288,7 +261,7 @@
     "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
     "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
     "TVOS_DEPLOYMENT_TARGET": "27.3",
-    "WATCHOS_DEPLOYMENT_TARGET": "27.3",
+    "WATCHOS_DEPLOYMENT_TARGET": "26.0",
     "XROS_DEPLOYMENT_TARGET": "27.3",
   },
   "last-upgrade": "27.0",

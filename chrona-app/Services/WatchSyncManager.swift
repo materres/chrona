@@ -31,12 +31,14 @@ final class WatchSyncManager: NSObject, WCSessionDelegate {
     func makeSnapshotPayload() -> [String: Any] {
         guard let store else { return [:] }
         let today = store.todayEntry
-        let expected = store.schedule.expectedMinutes(for: Date())
+        let expected = store.evaluation(for: today, referenceDate: Date()).expectedMinutes
         let overall = store.overallBalanceSummary()
         let window = store.schedule.window(for: Date())
-        let scheduleLabel = window.map {
-            "\(TimeFormatter.clock($0.startMinutes)) – \(TimeFormatter.clock($0.endMinutes))"
-        } ?? "Day Off"
+        let scheduleLabel = today.status.excusesExpectedHours
+            ? today.status.title
+            : (window.map {
+                "\(TimeFormatter.clock($0.startMinutes)) – \(TimeFormatter.clock($0.endMinutes))"
+            } ?? "Day Off")
 
         return [
             "dateKey": store.todayKey,
