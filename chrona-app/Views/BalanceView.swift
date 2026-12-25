@@ -234,6 +234,26 @@ struct BalanceView: View {
                 )
             }
 
+            if summary.suppressedBreakMinutes > 0 {
+                MetricTile(
+                    title: "Break Indemnity 50%",
+                    value: TimeFormatter.duration(summary.suppressedBreakMinutes),
+                    subtitle: "Art. 71 § 4º (indenizatória)",
+                    symbol: "cup.and.saucer.fill",
+                    tint: .appWarning
+                )
+            }
+
+            if summary.interjornadaDeficitMinutes > 0 {
+                MetricTile(
+                    title: "Interjornada Deficit",
+                    value: TimeFormatter.duration(summary.interjornadaDeficitMinutes),
+                    subtitle: "Art. 66 / OJ 355 (+50%)",
+                    symbol: "bed.double.fill",
+                    tint: .appNegative
+                )
+            }
+
             if summary.alertDaysCount > 0 {
                 MetricTile(
                     title: "CLT Warnings",

@@ -165,9 +165,13 @@ struct TodayView: View {
                 MetricTile(
                     title: eval.breakCount > 1 ? "Breaks (\(eval.breakCount))" : "Break",
                     value: TimeFormatter.duration(eval.breakMinutes),
-                    subtitle: store.schedule.window(for: Date()).map {
-                        "Goal: \(TimeFormatter.duration($0.breakMinutes))"
-                    } ?? "No minimum",
+                    subtitle: eval.usedPreAssignedBreak
+                        ? "Pre-assigned (Art. 74)"
+                        : (eval.suppressedBreakMinutes > 0
+                            ? "Suppressed \(TimeFormatter.duration(eval.suppressedBreakMinutes))"
+                            : (store.schedule.window(for: Date()).map {
+                                "Goal: \(TimeFormatter.duration($0.breakMinutes))"
+                            } ?? "No minimum")),
                     symbol: "cup.and.saucer.fill",
                     tint: .appWarning
                 )

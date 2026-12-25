@@ -26,6 +26,18 @@ struct WorkSchedule: Codable, Equatable, Sendable {
     /// Art. 73 CLT: Urban night shift reduced hour (22:00 to 05:00, 52m30s = 1h).
     var trackNightShift: Bool
 
+    /// Art. 611-A, III CLT: Allows reducing the >6h intrajornada break minimum to 30m via ACT/CCT.
+    var allowCollectiveReducedBreak: Bool = false
+
+    /// STF Tema 1046 / TST: Allows splitting the intrajornada break across multiple pauses via ACT/CCT.
+    var allowSplitBreak: Bool = false
+
+    /// Art. 71 caput CLT: Written or collective agreement permitting intrajornada breaks over 2 hours.
+    var allowExtendedBreakOver2h: Bool = false
+
+    /// Art. 74 § 2º CLT: Pre-assigned break (pré-assinalação) automatically deducted on 2-mark days spanning the scheduled break.
+    var usePreAssignedBreak: Bool = false
+
     /// Local notification settings for scheduled work reminders.
     var notificationsEnabled: Bool = false
     var notifyOnStart: Bool = true
@@ -48,6 +60,10 @@ struct WorkSchedule: Codable, Equatable, Sendable {
         saturdayEndMinutes: Int,
         useCLTTolerance: Bool,
         trackNightShift: Bool,
+        allowCollectiveReducedBreak: Bool = false,
+        allowSplitBreak: Bool = false,
+        allowExtendedBreakOver2h: Bool = false,
+        usePreAssignedBreak: Bool = false,
         notificationsEnabled: Bool = false,
         notifyOnStart: Bool = true,
         notifyOnBreakStart: Bool = true,
@@ -68,6 +84,10 @@ struct WorkSchedule: Codable, Equatable, Sendable {
         self.saturdayEndMinutes = saturdayEndMinutes
         self.useCLTTolerance = useCLTTolerance
         self.trackNightShift = trackNightShift
+        self.allowCollectiveReducedBreak = allowCollectiveReducedBreak
+        self.allowSplitBreak = allowSplitBreak
+        self.allowExtendedBreakOver2h = allowExtendedBreakOver2h
+        self.usePreAssignedBreak = usePreAssignedBreak
         self.notificationsEnabled = notificationsEnabled
         self.notifyOnStart = notifyOnStart
         self.notifyOnBreakStart = notifyOnBreakStart
@@ -91,6 +111,10 @@ struct WorkSchedule: Codable, Equatable, Sendable {
         saturdayEndMinutes = try c.decode(Int.self, forKey: .saturdayEndMinutes)
         useCLTTolerance = try c.decode(Bool.self, forKey: .useCLTTolerance)
         trackNightShift = try c.decode(Bool.self, forKey: .trackNightShift)
+        allowCollectiveReducedBreak = try c.decodeIfPresent(Bool.self, forKey: .allowCollectiveReducedBreak) ?? false
+        allowSplitBreak = try c.decodeIfPresent(Bool.self, forKey: .allowSplitBreak) ?? false
+        allowExtendedBreakOver2h = try c.decodeIfPresent(Bool.self, forKey: .allowExtendedBreakOver2h) ?? false
+        usePreAssignedBreak = try c.decodeIfPresent(Bool.self, forKey: .usePreAssignedBreak) ?? false
         notificationsEnabled = try c.decodeIfPresent(Bool.self, forKey: .notificationsEnabled) ?? false
         notifyOnStart = try c.decodeIfPresent(Bool.self, forKey: .notifyOnStart) ?? true
         notifyOnBreakStart = try c.decodeIfPresent(Bool.self, forKey: .notifyOnBreakStart) ?? true
@@ -213,34 +237,56 @@ struct WorkSchedule: Codable, Equatable, Sendable {
         (1...7).reduce(0) { $0 + expectedMinutes(forWeekday: $1) }
     }
 
-    /// Art. 71 CLT minimum required break for a given net working duration in minutes.
-    static func minimumRequiredBreakMinutes(forWorkedMinutes workedMinutes: Int) -> Int {
-        if workedMinutes > 6 * 60 {
-            return 60
-        } else if workedMinutes > 4 * 60 {
-            return 15
+    /// Art. 71 CLT (and Art. 611-A, III when collective reduction is enabled) minimum required break.
+    static func minimumRequiredBreakMinutes(
+        forWorkedMinutes workedMinutes: Int,
+        allowCollectiveReduction: Bool
+    ) -> Int {
+        if workedMinutes > CLTRuleConstants.standardShiftBreakThresholdMinutes {
+            return allowCollectiveReduction
+                ? CLTRuleConstants.collectiveReducedMinBreakMinutes
+                : CLTRuleConstants.standardShiftMinBreakMinutes
+        } else if workedMinutes > CLTRuleConstants.shortShiftBreakThresholdMinutes {
+            return CLTRuleConstants.shortShiftMinBreakMinutes
         } else {
             return 0
         }
     }
 
+    static func minimumRequiredBreakMinutes(forWorkedMinutes workedMinutes: Int) -> Int {
+        minimumRequiredBreakMinutes(forWorkedMinutes: workedMinutes, allowCollectiveReduction: false)
+    }
+
+    func minimumRequiredBreakMinutes(forWorkedMinutes workedMinutes: Int) -> Int {
+        Self.minimumRequiredBreakMinutes(
+            forWorkedMinutes: workedMinutes,
+            allowCollectiveReduction: allowCollectiveReducedBreak
+        )
+    }
+
     /// Checks whether the configured standard schedule satisfies CLT rules.
     var scheduleWarnings: [CLTNotice] {
         var notices: [CLTNotice] = []
-        let minBreak = Self.minimumRequiredBreakMinutes(forWorkedMinutes: standardDailyMinutes)
+        let minBreak = minimumRequiredBreakMinutes(forWorkedMinutes: standardDailyMinutes)
 
         if breakDurationMinutes < minBreak {
+            let article = allowCollectiveReducedBreak && standardDailyMinutes > CLTRuleConstants.standardShiftBreakThresholdMinutes
+                ? "Art. 71 / 611-A, III CLT"
+                : "Art. 71 CLT"
+            let floorDetail = allowCollectiveReducedBreak && standardDailyMinutes > CLTRuleConstants.standardShiftBreakThresholdMinutes
+                ? "Shifts over 6h require at least 30m even with ACT/CCT reduction."
+                : "Shifts over \(standardDailyMinutes > CLTRuleConstants.standardShiftBreakThresholdMinutes ? "6h" : "4h") require at least \(TimeFormatter.duration(minBreak)) of break."
             notices.append(
                 CLTNotice(
-                    article: "Art. 71 CLT",
+                    article: article,
                     title: "Break shorter than legal minimum",
-                    detail: "Shifts over \(standardDailyMinutes > 360 ? "6h" : "4h") require at least \(TimeFormatter.duration(minBreak)) of break.",
+                    detail: floorDetail,
                     severity: .warning
                 )
             )
         }
 
-        if breakDurationMinutes > 120 {
+        if breakDurationMinutes > CLTRuleConstants.maxDailyBreakMinutes && !allowExtendedBreakOver2h {
             notices.append(
                 CLTNotice(
                     article: "Art. 71 CLT",
@@ -251,7 +297,18 @@ struct WorkSchedule: Codable, Equatable, Sendable {
             )
         }
 
-        if standardDailyMinutes > 10 * 60 {
+        if workingWeekdays.count >= 7 {
+            notices.append(
+                CLTNotice(
+                    article: "Art. 67 CLT / CF Art. 7º XV",
+                    title: "No weekly rest day (DSR)",
+                    detail: "Brazilian CLT mandates at least 24 consecutive hours of weekly paid rest (preferentially on Sundays).",
+                    severity: .warning
+                )
+            )
+        }
+
+        if standardDailyMinutes > CLTRuleConstants.maxDailyWorkedMinutes {
             notices.append(
                 CLTNotice(
                     article: "Art. 59 CLT",
@@ -262,10 +319,10 @@ struct WorkSchedule: Codable, Equatable, Sendable {
             )
         }
 
-        if weeklyMinutes > 44 * 60 {
+        if weeklyMinutes > CLTRuleConstants.maxWeeklyWorkedMinutes {
             notices.append(
                 CLTNotice(
-                    article: "Art. 58 CLT / CF Art. 7º",
+                    article: "Art. 58 CLT / CF Art. 7º XIII",
                     title: "Weekly schedule above 44 hours",
                     detail: "Standard CLT maximum is 44h per week (\(TimeFormatter.duration(weeklyMinutes)) configured).",
                     severity: .warning

@@ -1,5 +1,40 @@
 import Foundation
 
+nonisolated enum CLTRuleConstants {
+    /// Art. 58 § 1º CLT & Súmula 366 TST: max variation per punch and daily total.
+    static let maxPunchToleranceMinutes = 5
+    static let maxDailyToleranceMinutes = 10
+
+    /// Art. 59 CLT: max 2h daily overtime, max 10h total daily worked time.
+    static let maxDailyOvertimeMinutes = 120
+    static let maxDailyWorkedMinutes = 10 * 60
+
+    /// Art. 58 CLT / CF Art. 7º XIII: standard 44h weekly ceiling.
+    static let maxWeeklyWorkedMinutes = 44 * 60
+
+    /// Art. 66 CLT & OJ 355 SDI-1 TST: minimum 11 consecutive hours between shifts.
+    static let minInterjornadaMinutes = 11 * 60
+
+    /// Art. 71 CLT intrajornada break thresholds and statutory minimums.
+    static let shortShiftBreakThresholdMinutes = 4 * 60
+    static let standardShiftBreakThresholdMinutes = 6 * 60
+    static let shortShiftMinBreakMinutes = 15
+    static let standardShiftMinBreakMinutes = 60
+    /// Art. 611-A, III CLT: minimum floor when reduced via ACT/CCT.
+    static let collectiveReducedMinBreakMinutes = 30
+    /// Art. 71 caput CLT: maximum standard break without written/collective agreement.
+    static let maxDailyBreakMinutes = 120
+
+    /// Art. 73 CLT: urban night shift window (22:00 to 05:00) and reduced-hour credit.
+    static let nightStartMinutes = 22 * 60
+    static let nightEndNextDayMinutes = 29 * 60
+    static let morningNightEndMinutes = 5 * 60
+    /// Súmula 60, II TST: minimum night hours in 22:00–05:00 to qualify for post-05:00 extension.
+    static let nightExtensionQualificationMinutes = 4 * 60
+    /// Night hour is 52m30s (3150s) instead of 60m (3600s) -> factor = 8/7 (~1.142857)
+    static let nightHourReductionBonusRatio = (60.0 / 52.5) - 1.0
+}
+
 enum CLTNoticeSeverity: String, Sendable {
     case info
     case warning
@@ -58,6 +93,17 @@ enum TimeFormatter {
     }
 }
 
+nonisolated struct BreakEvaluation: Equatable, Sendable {
+    let totalMinutes: Int
+    let longestContinuousMinutes: Int
+    let effectiveMinutes: Int
+    let requiredMinimumMinutes: Int
+    let suppressedMinutes: Int
+    let exceededMaximumMinutes: Int
+    let breakCount: Int
+    let wasPreAssigned: Bool
+}
+
 struct DailyEvaluation: Equatable, Sendable {
     let dateKey: String
     let date: Date
@@ -65,6 +111,9 @@ struct DailyEvaluation: Equatable, Sendable {
     let workedMinutes: Int
     let breakMinutes: Int
     let longestBreakMinutes: Int
+    let requiredBreakMinutes: Int
+    let suppressedBreakMinutes: Int
+    let usedPreAssignedBreak: Bool
     let breakCount: Int
     let expectedMinutes: Int
     let rawDeltaMinutes: Int
@@ -73,7 +122,9 @@ struct DailyEvaluation: Equatable, Sendable {
     let overtime50Minutes: Int
     let overtime100Minutes: Int
     let deficitMinutes: Int
+    let interjornadaDeficitMinutes: Int
     let nightClockMinutes: Int
+    let nightExtendedMinutes: Int
     let nightReducedBonusMinutes: Int
     let isSundayOrHoliday: Bool
     let isComplete: Bool
@@ -92,6 +143,8 @@ struct BalanceSummary: Equatable, Sendable {
     let overtime50Minutes: Int
     let overtime100Minutes: Int
     let deficitMinutes: Int
+    let suppressedBreakMinutes: Int
+    let interjornadaDeficitMinutes: Int
     let toleranceAbsorbedDays: Int
     let nightClockMinutes: Int
     let nightReducedBonusMinutes: Int
@@ -105,6 +158,8 @@ struct BalanceSummary: Equatable, Sendable {
         overtime50Minutes: 0,
         overtime100Minutes: 0,
         deficitMinutes: 0,
+        suppressedBreakMinutes: 0,
+        interjornadaDeficitMinutes: 0,
         toleranceAbsorbedDays: 0,
         nightClockMinutes: 0,
         nightReducedBonusMinutes: 0,
@@ -114,12 +169,11 @@ struct BalanceSummary: Equatable, Sendable {
 }
 
 enum CLTRulesEngine {
-    static let maxPunchTolerance = 5
-    static let maxDailyTolerance = 10
-    static let maxDailyOvertimeMinutes = 120
-    static let minInterjornadaMinutes = 11 * 60
-    /// Night hour is 52m30s (3150s) instead of 60m (3600s) -> factor = 8/7 (~1.142857)
-    static let nightHourReductionBonusRatio = (60.0 / 52.5) - 1.0
+    static let maxPunchTolerance = CLTRuleConstants.maxPunchToleranceMinutes
+    static let maxDailyTolerance = CLTRuleConstants.maxDailyToleranceMinutes
+    static let maxDailyOvertimeMinutes = CLTRuleConstants.maxDailyOvertimeMinutes
+    static let minInterjornadaMinutes = CLTRuleConstants.minInterjornadaMinutes
+    static let nightHourReductionBonusRatio = CLTRuleConstants.nightHourReductionBonusRatio
 
     static func evaluate(
         entry: WorkEntry,
@@ -140,162 +194,76 @@ enum CLTRulesEngine {
         let sorted = entry.sortedPunches
         let isComplete = entry.isComplete
 
-        // Pair consecutive punches into worked intervals (supports 2, 4, 6, 8, ... marks).
-        // If there is an odd count of marks, the final open interval runs until referenceMinutes (if provided).
-        var workedIntervals: [(Int, Int)] = []
-        var closedWorkedMinutes = 0
-
-        var idx = 0
-        while idx < sorted.count {
-            let start = sorted[idx].minutesFromMidnight
-            if idx + 1 < sorted.count {
-                let end = sorted[idx + 1].minutesFromMidnight
-                if end > start {
-                    workedIntervals.append((start, end))
-                    closedWorkedMinutes += (end - start)
-                }
-            } else if let ref = referenceMinutes, ref > start {
-                workedIntervals.append((start, ref))
-            }
-            idx += 2
-        }
-
-        // Gaps between closed work intervals represent breaks.
-        var breakDurations: [Int] = []
-        var gapIdx = 1
-        while gapIdx + 1 < sorted.count {
-            let breakStart = sorted[gapIdx].minutesFromMidnight
-            let breakEnd = sorted[gapIdx + 1].minutesFromMidnight
-            if breakEnd > breakStart {
-                breakDurations.append(breakEnd - breakStart)
-            }
-            gapIdx += 2
-        }
-
-        // If the day is actively on a break today (even count >= 2, live timer active), include live break?
-        // We compute break total from closed gaps so completed totals remain exact.
-        let totalBreakMinutes = breakDurations.reduce(0, +)
-        let longestBreakMinutes = breakDurations.max() ?? 0
-        let workedMinutes = workedIntervals.reduce(0) { $0 + max(0, $1.1 - $1.0) }
-
-        // Art. 73 CLT night work (22:00 - 05:00) across all worked intervals.
-        let nightClockMinutes = schedule.trackNightShift ? computeNightMinutes(in: workedIntervals) : 0
-        let nightReducedBonusMinutes = Int((Double(nightClockMinutes) * nightHourReductionBonusRatio).rounded())
+        let intervals = extractIntervals(
+            sortedPunches: sorted,
+            scheduleWindow: scheduleWindow,
+            schedule: schedule,
+            status: entry.status,
+            referenceMinutes: referenceMinutes
+        )
+        let workedMinutes = intervals.workedIntervals.reduce(0) { $0 + max(0, $1.1 - $1.0) }
 
         var notices: [CLTNotice] = []
 
-        // Calculate raw delta & tolerance only when the day is complete (all marks paired or excused status).
-        let rawDelta: Int = isComplete ? (workedMinutes - expectedMinutes) : 0
-        var balanceMinutes = rawDelta
-        var toleranceApplied = false
-
-        if isComplete && schedule.useCLTTolerance && !isSundayOrHoliday {
-            if let window = scheduleWindow, sorted.count == 4,
-               let schedBS = window.breakStartMinutes, let schedBE = window.breakEndMinutes {
-                let deviations = [
-                    abs(sorted[0].minutesFromMidnight - window.startMinutes),
-                    abs(sorted[1].minutesFromMidnight - schedBS),
-                    abs(sorted[2].minutesFromMidnight - schedBE),
-                    abs(sorted[3].minutesFromMidnight - window.endMinutes)
-                ]
-                let maxSingle = deviations.max() ?? 0
-                let totalDeviation = deviations.reduce(0, +)
-
-                if rawDelta != 0 && maxSingle <= maxPunchTolerance && totalDeviation <= maxDailyTolerance {
-                    balanceMinutes = 0
-                    toleranceApplied = true
-                    notices.append(
-                        CLTNotice(
-                            article: "Art. 58 § 1º CLT",
-                            title: "Within tolerance window",
-                            detail: "Punch variation (\(TimeFormatter.duration(abs(rawDelta)))) stays within 5 min/punch and 10 min/day.",
-                            severity: .info
-                        )
-                    )
-                }
-            } else if rawDelta != 0 && abs(rawDelta) <= maxDailyTolerance && entry.status == .normal {
-                balanceMinutes = 0
-                toleranceApplied = true
-                notices.append(
-                    CLTNotice(
-                        article: "Art. 58 § 1º CLT",
-                        title: "Within 10 min daily tolerance",
-                        detail: "Variation of \(TimeFormatter.duration(abs(rawDelta))) is disregarded by CLT rules.",
-                        severity: .info
-                    )
-                )
-            }
+        // Art. 58 § 1º CLT & Súmula 366 TST punch tolerance.
+        let rawDelta = isComplete ? (workedMinutes - expectedMinutes) : 0
+        let toleranceResult = evaluateTolerance(
+            rawDelta: rawDelta,
+            sortedPunches: sorted,
+            scheduleWindow: scheduleWindow,
+            wasPreAssignedBreak: intervals.wasPreAssignedBreak,
+            isComplete: isComplete,
+            status: entry.status,
+            isSundayOrHoliday: isSundayOrHoliday,
+            schedule: schedule
+        )
+        if let notice = toleranceResult.notice {
+            notices.append(notice)
         }
 
-        // Art. 71 CLT intrajornada break check (must have a continuous break meeting the minimum).
-        if isComplete && entry.status == .normal && workedMinutes > 4 * 60 {
-            let minBreak = WorkSchedule.minimumRequiredBreakMinutes(forWorkedMinutes: workedMinutes)
-            if longestBreakMinutes < minBreak {
-                let extra = breakDurations.count > 1
-                    ? " (longest continuous: \(TimeFormatter.duration(longestBreakMinutes)), total: \(TimeFormatter.duration(totalBreakMinutes)))"
-                    : ""
-                notices.append(
-                    CLTNotice(
-                        article: "Art. 71 CLT",
-                        title: "Insufficient break time",
-                        detail: "Worked \(TimeFormatter.duration(workedMinutes)) with \(TimeFormatter.duration(longestBreakMinutes)) continuous break\(extra); minimum is \(TimeFormatter.duration(minBreak)).",
-                        severity: .warning
-                    )
-                )
-            }
-        }
+        // Art. 71, § 4º, Art. 611-A, III, STF Tema 1046, and Art. 74 § 2º break rules.
+        let breakResult = evaluateBreak(
+            workedMinutes: workedMinutes,
+            breakDurations: intervals.breakDurations,
+            wasPreAssigned: intervals.wasPreAssignedBreak,
+            isComplete: isComplete,
+            status: entry.status,
+            schedule: schedule
+        )
+        notices.append(contentsOf: breakResult.notices)
 
-        // Art. 59 CLT daily overtime limit (2h)
-        let overtimeMinutes = max(0, balanceMinutes)
-        if isComplete && !isSundayOrHoliday && overtimeMinutes > maxDailyOvertimeMinutes {
-            notices.append(
-                CLTNotice(
-                    article: "Art. 59 CLT",
-                    title: "Overtime exceeded 2h limit",
-                    detail: "Daily overtime of \(TimeFormatter.duration(overtimeMinutes)) surpasses the standard 2h CLT cap.",
-                    severity: .critical
-                )
+        // Art. 59 CLT daily overtime (2h) and total shift ceiling (10h).
+        let overtimeMinutes = max(0, toleranceResult.balanceMinutes)
+        notices.append(
+            contentsOf: evaluateOvertimeLimits(
+                workedMinutes: workedMinutes,
+                overtimeMinutes: overtimeMinutes,
+                isComplete: isComplete,
+                isSundayOrHoliday: isSundayOrHoliday,
+                status: entry.status
             )
+        )
+
+        // Art. 66 CLT & OJ 355 SDI-1 TST interjornada (11h consecutive rest).
+        let interjornada = evaluateInterjornada(
+            entry: entry,
+            previousEntry: previousEntry,
+            calendar: calendar
+        )
+        if let notice = interjornada.notice {
+            notices.append(notice)
         }
 
-        // Art. 66 CLT interjornada (11h minimum rest between consecutive days)
-        if let prev = previousEntry,
-           let prevOut = prev.lastClockOutMinutes,
-           let currIn = entry.firstClockInMinutes {
-            let dayDiff = calendar.dateComponents(
-                [.day],
-                from: calendar.startOfDay(for: prev.date),
-                to: calendar.startOfDay(for: date)
-            ).day ?? 1
-
-            if dayDiff == 1 {
-                let restMinutes = (1440 - prevOut) + currIn
-                if restMinutes < minInterjornadaMinutes {
-                    notices.append(
-                        CLTNotice(
-                            article: "Art. 66 CLT",
-                            title: "Rest below 11 hours",
-                            detail: "Only \(TimeFormatter.duration(restMinutes)) elapsed between yesterday's clock-out (\(TimeFormatter.clock(prevOut))) and today's clock-in (\(TimeFormatter.clock(currIn))).",
-                            severity: .critical
-                        )
-                    )
-                }
-            }
+        // Art. 73 CLT & Súmula 60, II TST night shift and post-05:00 extension.
+        let night = evaluateNightShift(
+            intervals: intervals.workedIntervals,
+            trackNightShift: schedule.trackNightShift
+        )
+        if let notice = night.notice {
+            notices.append(notice)
         }
 
-        // Art. 73 CLT night shift info
-        if nightClockMinutes > 0 {
-            notices.append(
-                CLTNotice(
-                    article: "Art. 73 CLT",
-                    title: "Night shift hours detected",
-                    detail: "\(TimeFormatter.duration(nightClockMinutes)) between 22:00–05:00 (+\(TimeFormatter.duration(nightReducedBonusMinutes)) reduced-hour credit).",
-                    severity: .info
-                )
-            )
-        }
-
-        // Notice if odd number of marks on a past day (missing paired clock-out).
+        // Unpaired time mark notice for past incomplete days.
         if !isComplete && referenceMinutes == nil && !sorted.isEmpty {
             notices.append(
                 CLTNotice(
@@ -307,38 +275,40 @@ enum CLTRulesEngine {
             )
         }
 
-        // Expected clock-out time when actively clocked in (odd punch count).
-        let expectedClockOutMinutes: Int? = {
-            guard !isComplete, sorted.count % 2 == 1, let openStart = sorted.last?.minutesFromMidnight, expectedMinutes > 0 else {
-                return nil
-            }
-            let remainingWork = max(0, expectedMinutes - closedWorkedMinutes)
-            let plannedBreak = scheduleWindow?.breakMinutes ?? 0
-            let remainingPlannedBreak = max(0, plannedBreak - totalBreakMinutes)
-            return openStart + remainingWork + remainingPlannedBreak
-        }()
+        let expectedClockOutMinutes = computeExpectedClockOut(
+            entry: entry,
+            closedWorkedMinutes: intervals.closedWorkedMinutes,
+            totalBreakMinutes: breakResult.evaluation.totalMinutes,
+            expectedMinutes: expectedMinutes,
+            scheduleWindow: scheduleWindow
+        )
 
-        let overtime50 = (isComplete && !isSundayOrHoliday) ? max(0, balanceMinutes) : 0
-        let overtime100 = (isComplete && isSundayOrHoliday) ? max(0, balanceMinutes) : 0
-        let deficit = isComplete ? max(0, -balanceMinutes) : 0
+        let overtime50 = (isComplete && !isSundayOrHoliday) ? max(0, toleranceResult.balanceMinutes) : 0
+        let overtime100 = (isComplete && isSundayOrHoliday) ? max(0, toleranceResult.balanceMinutes) : 0
+        let deficit = isComplete ? max(0, -toleranceResult.balanceMinutes) : 0
 
         return DailyEvaluation(
             dateKey: entry.dateKey,
             date: date,
             status: entry.status,
             workedMinutes: workedMinutes,
-            breakMinutes: totalBreakMinutes,
-            longestBreakMinutes: longestBreakMinutes,
-            breakCount: breakDurations.count,
+            breakMinutes: breakResult.evaluation.totalMinutes,
+            longestBreakMinutes: breakResult.evaluation.longestContinuousMinutes,
+            requiredBreakMinutes: breakResult.evaluation.requiredMinimumMinutes,
+            suppressedBreakMinutes: breakResult.evaluation.suppressedMinutes,
+            usedPreAssignedBreak: breakResult.evaluation.wasPreAssigned,
+            breakCount: breakResult.evaluation.breakCount,
             expectedMinutes: expectedMinutes,
             rawDeltaMinutes: rawDelta,
-            balanceMinutes: balanceMinutes,
-            toleranceApplied: toleranceApplied,
+            balanceMinutes: toleranceResult.balanceMinutes,
+            toleranceApplied: toleranceResult.toleranceApplied,
             overtime50Minutes: overtime50,
             overtime100Minutes: overtime100,
             deficitMinutes: deficit,
-            nightClockMinutes: nightClockMinutes,
-            nightReducedBonusMinutes: nightReducedBonusMinutes,
+            interjornadaDeficitMinutes: interjornada.deficitMinutes,
+            nightClockMinutes: night.clockMinutes,
+            nightExtendedMinutes: night.extendedMinutes,
+            nightReducedBonusMinutes: night.reducedBonusMinutes,
             isSundayOrHoliday: isSundayOrHoliday,
             isComplete: isComplete,
             expectedClockOutMinutes: expectedClockOutMinutes,
@@ -357,6 +327,8 @@ enum CLTRulesEngine {
             overtime50Minutes: completed.reduce(0) { $0 + $1.overtime50Minutes },
             overtime100Minutes: completed.reduce(0) { $0 + $1.overtime100Minutes },
             deficitMinutes: completed.reduce(0) { $0 + $1.deficitMinutes },
+            suppressedBreakMinutes: completed.reduce(0) { $0 + $1.suppressedBreakMinutes },
+            interjornadaDeficitMinutes: completed.reduce(0) { $0 + $1.interjornadaDeficitMinutes },
             toleranceAbsorbedDays: completed.filter(\.toleranceApplied).count,
             nightClockMinutes: completed.reduce(0) { $0 + $1.nightClockMinutes },
             nightReducedBonusMinutes: completed.reduce(0) { $0 + $1.nightReducedBonusMinutes },
@@ -365,12 +337,410 @@ enum CLTRulesEngine {
         )
     }
 
-    private static func computeNightMinutes(in intervals: [(Int, Int)]) -> Int {
-        // Night windows in minutes relative to the day: 00:00–05:00 and 22:00–29:00
-        let nightWindows: [(Int, Int)] = [(0, 300), (1320, 1740)]
+    // MARK: - Modular Rule Helpers
+
+    static func extractIntervals(
+        sortedPunches: [PunchRecord],
+        scheduleWindow: DayScheduleWindow?,
+        schedule: WorkSchedule,
+        status: DayStatus,
+        referenceMinutes: Int?
+    ) -> (workedIntervals: [(Int, Int)], closedWorkedMinutes: Int, breakDurations: [Int], wasPreAssignedBreak: Bool) {
+        // Art. 74 § 2º CLT: Pre-assigned break (pré-assinalação) on 2-mark normal days spanning the scheduled break.
+        if schedule.usePreAssignedBreak,
+           status == .normal,
+           sortedPunches.count == 2,
+           let window = scheduleWindow,
+           let bs = window.breakStartMinutes,
+           let be = window.breakEndMinutes,
+           be > bs {
+            let start = sortedPunches[0].minutesFromMidnight
+            let end = sortedPunches[1].minutesFromMidnight
+            if start < bs && end > be {
+                let firstSpan = bs - start
+                let secondSpan = end - be
+                return (
+                    workedIntervals: [(start, bs), (be, end)],
+                    closedWorkedMinutes: firstSpan + secondSpan,
+                    breakDurations: [be - bs],
+                    wasPreAssignedBreak: true
+                )
+            }
+        }
+
+        var workedIntervals: [(Int, Int)] = []
+        var closedWorkedMinutes = 0
+
+        var idx = 0
+        while idx < sortedPunches.count {
+            let start = sortedPunches[idx].minutesFromMidnight
+            if idx + 1 < sortedPunches.count {
+                let end = sortedPunches[idx + 1].minutesFromMidnight
+                if end > start {
+                    workedIntervals.append((start, end))
+                    closedWorkedMinutes += (end - start)
+                }
+            } else if let ref = referenceMinutes, ref > start {
+                workedIntervals.append((start, ref))
+            }
+            idx += 2
+        }
+
+        var breakDurations: [Int] = []
+        var gapIdx = 1
+        while gapIdx + 1 < sortedPunches.count {
+            let breakStart = sortedPunches[gapIdx].minutesFromMidnight
+            let breakEnd = sortedPunches[gapIdx + 1].minutesFromMidnight
+            if breakEnd > breakStart {
+                breakDurations.append(breakEnd - breakStart)
+            }
+            gapIdx += 2
+        }
+
+        return (workedIntervals, closedWorkedMinutes, breakDurations, false)
+    }
+
+    static func evaluateBreak(
+        workedMinutes: Int,
+        breakDurations: [Int],
+        wasPreAssigned: Bool,
+        isComplete: Bool,
+        status: DayStatus,
+        schedule: WorkSchedule
+    ) -> (evaluation: BreakEvaluation, notices: [CLTNotice]) {
+        let totalMinutes = breakDurations.reduce(0, +)
+        let longestContinuousMinutes = breakDurations.max() ?? 0
+        let effectiveMinutes = schedule.allowSplitBreak ? totalMinutes : longestContinuousMinutes
+        let requiredMin = status == .normal
+            ? schedule.minimumRequiredBreakMinutes(forWorkedMinutes: workedMinutes)
+            : 0
+
+        var suppressedMinutes = 0
+        var exceededMaxMinutes = 0
+        var notices: [CLTNotice] = []
+
+        if isComplete && status == .normal {
+            if requiredMin > 0 && effectiveMinutes < requiredMin {
+                suppressedMinutes = requiredMin - effectiveMinutes
+                let isCollectiveReduced = schedule.allowCollectiveReducedBreak
+                    && workedMinutes > CLTRuleConstants.standardShiftBreakThresholdMinutes
+                let article = isCollectiveReduced ? "Art. 71 § 4º / 611-A, III CLT" : "Art. 71 § 4º CLT"
+                let splitDetail: String
+                if !schedule.allowSplitBreak && breakDurations.count > 1 {
+                    splitDetail = " (longest continuous: \(TimeFormatter.duration(longestContinuousMinutes)), total: \(TimeFormatter.duration(totalMinutes)))"
+                } else if schedule.allowSplitBreak && breakDurations.count > 1 {
+                    splitDetail = " (combined across \(breakDurations.count) pauses)"
+                } else {
+                    splitDetail = ""
+                }
+                notices.append(
+                    CLTNotice(
+                        article: article,
+                        title: "Suppressed break time (\(TimeFormatter.duration(suppressedMinutes)))",
+                        detail: "Worked \(TimeFormatter.duration(workedMinutes)) with \(TimeFormatter.duration(effectiveMinutes)) effective break\(splitDetail); minimum is \(TimeFormatter.duration(requiredMin)). \(TimeFormatter.duration(suppressedMinutes)) owed at +50% (natureza indenizatória, Reforma Trabalhista).",
+                        severity: .warning
+                    )
+                )
+            }
+
+            if totalMinutes > CLTRuleConstants.maxDailyBreakMinutes && !schedule.allowExtendedBreakOver2h {
+                exceededMaxMinutes = totalMinutes - CLTRuleConstants.maxDailyBreakMinutes
+                notices.append(
+                    CLTNotice(
+                        article: "Art. 71 CLT",
+                        title: "Break exceeded 2 hours",
+                        detail: "Total break of \(TimeFormatter.duration(totalMinutes)) exceeds the standard 2h ceiling by \(TimeFormatter.duration(exceededMaxMinutes)) without a configured written/collective agreement.",
+                        severity: .info
+                    )
+                )
+            }
+
+            if wasPreAssigned {
+                notices.append(
+                    CLTNotice(
+                        article: "Art. 74 § 2º CLT",
+                        title: "Pre-assigned break applied",
+                        detail: "Scheduled \(TimeFormatter.duration(totalMinutes)) break (pré-assinalação) was deducted automatically from the 2-mark shift.",
+                        severity: .info
+                    )
+                )
+            }
+        }
+
+        let eval = BreakEvaluation(
+            totalMinutes: totalMinutes,
+            longestContinuousMinutes: longestContinuousMinutes,
+            effectiveMinutes: effectiveMinutes,
+            requiredMinimumMinutes: requiredMin,
+            suppressedMinutes: suppressedMinutes,
+            exceededMaximumMinutes: exceededMaxMinutes,
+            breakCount: breakDurations.count,
+            wasPreAssigned: wasPreAssigned
+        )
+        return (eval, notices)
+    }
+
+    static func evaluateTolerance(
+        rawDelta: Int,
+        sortedPunches: [PunchRecord],
+        scheduleWindow: DayScheduleWindow?,
+        wasPreAssignedBreak: Bool,
+        isComplete: Bool,
+        status: DayStatus,
+        isSundayOrHoliday: Bool,
+        schedule: WorkSchedule
+    ) -> (balanceMinutes: Int, toleranceApplied: Bool, notice: CLTNotice?) {
+        guard isComplete,
+              schedule.useCLTTolerance,
+              !isSundayOrHoliday,
+              status == .normal,
+              rawDelta != 0 else {
+            return (rawDelta, false, nil)
+        }
+
+        let maxPunch = CLTRuleConstants.maxPunchToleranceMinutes
+        let maxDaily = CLTRuleConstants.maxDailyToleranceMinutes
+
+        if let window = scheduleWindow {
+            if sortedPunches.count == 4,
+               let schedBS = window.breakStartMinutes,
+               let schedBE = window.breakEndMinutes {
+                let deviations = [
+                    abs(sortedPunches[0].minutesFromMidnight - window.startMinutes),
+                    abs(sortedPunches[1].minutesFromMidnight - schedBS),
+                    abs(sortedPunches[2].minutesFromMidnight - schedBE),
+                    abs(sortedPunches[3].minutesFromMidnight - window.endMinutes)
+                ]
+                let maxSingle = deviations.max() ?? 0
+                let totalDeviation = deviations.reduce(0, +)
+                if maxSingle <= maxPunch && totalDeviation <= maxDaily {
+                    return (
+                        0,
+                        true,
+                        CLTNotice(
+                            article: "Art. 58 § 1º CLT",
+                            title: "Within tolerance window",
+                            detail: "Punch variation (\(TimeFormatter.duration(abs(rawDelta)))) stays within 5 min/punch and 10 min/day (Súmula 366 TST).",
+                            severity: .info
+                        )
+                    )
+                }
+                return (rawDelta, false, nil)
+            }
+
+            if sortedPunches.count == 2 && (window.breakMinutes == 0 || wasPreAssignedBreak) {
+                let startDev = abs(sortedPunches[0].minutesFromMidnight - window.startMinutes)
+                let endDev = abs(sortedPunches[1].minutesFromMidnight - window.endMinutes)
+                if max(startDev, endDev) <= maxPunch && (startDev + endDev) <= maxDaily {
+                    return (
+                        0,
+                        true,
+                        CLTNotice(
+                            article: "Art. 58 § 1º CLT",
+                            title: "Within tolerance window",
+                            detail: "Punch variation (\(TimeFormatter.duration(abs(rawDelta)))) stays within 5 min/punch and 10 min/day (Súmula 366 TST).",
+                            severity: .info
+                        )
+                    )
+                }
+                return (rawDelta, false, nil)
+            }
+
+            if sortedPunches.count >= 6 {
+                let startDev = abs(sortedPunches[0].minutesFromMidnight - window.startMinutes)
+                let endDev = abs(sortedPunches[sortedPunches.count - 1].minutesFromMidnight - window.endMinutes)
+                if max(startDev, endDev) <= maxPunch && abs(rawDelta) <= maxDaily {
+                    return (
+                        0,
+                        true,
+                        CLTNotice(
+                            article: "Art. 58 § 1º CLT",
+                            title: "Within tolerance window",
+                            detail: "Variation (\(TimeFormatter.duration(abs(rawDelta)))) stays within 5 min on entry/exit and 10 min/day (Súmula 366 TST).",
+                            severity: .info
+                        )
+                    )
+                }
+                return (rawDelta, false, nil)
+            }
+
+            if sortedPunches.count == 2 {
+                let startDev = abs(sortedPunches[0].minutesFromMidnight - window.startMinutes)
+                let endDev = abs(sortedPunches[1].minutesFromMidnight - window.endMinutes)
+                if max(startDev, endDev) <= maxPunch && (startDev + endDev) <= maxDaily {
+                    return (
+                        0,
+                        true,
+                        CLTNotice(
+                            article: "Art. 58 § 1º CLT",
+                            title: "Within tolerance window",
+                            detail: "Punch variation (\(TimeFormatter.duration(abs(rawDelta)))) stays within 5 min/punch and 10 min/day (Súmula 366 TST).",
+                            severity: .info
+                        )
+                    )
+                }
+                return (rawDelta, false, nil)
+            }
+        }
+
+        if abs(rawDelta) <= maxDaily {
+            return (
+                0,
+                true,
+                CLTNotice(
+                    article: "Art. 58 § 1º CLT",
+                    title: "Within 10 min daily tolerance",
+                    detail: "Variation of \(TimeFormatter.duration(abs(rawDelta))) is disregarded by CLT rules.",
+                    severity: .info
+                )
+            )
+        }
+
+        return (rawDelta, false, nil)
+    }
+
+    static func evaluateOvertimeLimits(
+        workedMinutes: Int,
+        overtimeMinutes: Int,
+        isComplete: Bool,
+        isSundayOrHoliday: Bool,
+        status: DayStatus
+    ) -> [CLTNotice] {
+        guard isComplete, status == .normal else { return [] }
+        var notices: [CLTNotice] = []
+
+        if !isSundayOrHoliday && overtimeMinutes > CLTRuleConstants.maxDailyOvertimeMinutes {
+            notices.append(
+                CLTNotice(
+                    article: "Art. 59 CLT",
+                    title: "Overtime exceeded 2h limit",
+                    detail: "Daily overtime of \(TimeFormatter.duration(overtimeMinutes)) surpasses the standard 2h CLT cap.",
+                    severity: .critical
+                )
+            )
+        }
+
+        if workedMinutes > CLTRuleConstants.maxDailyWorkedMinutes {
+            notices.append(
+                CLTNotice(
+                    article: "Art. 59 § 2º CLT",
+                    title: "Daily shift exceeded 10h ceiling",
+                    detail: "Total worked time of \(TimeFormatter.duration(workedMinutes)) exceeds the maximum 10h daily limit (even under Banco de Horas).",
+                    severity: .warning
+                )
+            )
+        }
+
+        return notices
+    }
+
+    static func evaluateInterjornada(
+        entry: WorkEntry,
+        previousEntry: WorkEntry?,
+        calendar: Calendar
+    ) -> (deficitMinutes: Int, notice: CLTNotice?) {
+        guard let prev = previousEntry,
+              let prevOut = prev.lastClockOutMinutes,
+              let currIn = entry.firstClockInMinutes else {
+            return (0, nil)
+        }
+
+        let dayDiff = calendar.dateComponents(
+            [.day],
+            from: calendar.startOfDay(for: prev.date),
+            to: calendar.startOfDay(for: entry.date)
+        ).day ?? 1
+
+        guard dayDiff >= 1 else { return (0, nil) }
+
+        let restMinutes = (dayDiff * 1440 - prevOut) + currIn
+        guard restMinutes < CLTRuleConstants.minInterjornadaMinutes else {
+            return (0, nil)
+        }
+
+        let deficit = CLTRuleConstants.minInterjornadaMinutes - restMinutes
+        let notice = CLTNotice(
+            article: "Art. 66 CLT / OJ 355 TST",
+            title: "Rest below 11 hours",
+            detail: "Only \(TimeFormatter.duration(restMinutes)) elapsed between previous clock-out (\(TimeFormatter.clock(prevOut))) and clock-in (\(TimeFormatter.clock(currIn))). \(TimeFormatter.duration(deficit)) suppressed rest owed at +50%.",
+            severity: .critical
+        )
+        return (deficit, notice)
+    }
+
+    static func evaluateNightShift(
+        intervals: [(Int, Int)],
+        trackNightShift: Bool
+    ) -> (clockMinutes: Int, extendedMinutes: Int, reducedBonusMinutes: Int, notice: CLTNotice?) {
+        guard trackNightShift else { return (0, 0, 0, nil) }
+
+        let morningWindow = (0, CLTRuleConstants.morningNightEndMinutes)
+        let overnightWindow = (CLTRuleConstants.nightStartMinutes, CLTRuleConstants.nightEndNextDayMinutes)
+
+        let morningNightMinutes = overlapMinutes(in: intervals, with: [morningWindow])
+        let overnightNightMinutes = overlapMinutes(in: intervals, with: [overnightWindow])
+        let clockMinutes = morningNightMinutes + overnightNightMinutes
+
+        // Súmula 60, II TST: Post-05:00 extension (prorrogação) qualifies when shift worked the night window (>=4h).
+        let extendedMinutes: Int
+        if overnightNightMinutes >= CLTRuleConstants.nightExtensionQualificationMinutes {
+            extendedMinutes = overlapMinutes(in: intervals, with: [(CLTRuleConstants.nightEndNextDayMinutes, Int.max)])
+        } else {
+            extendedMinutes = 0
+        }
+
+        let totalNightCreditedBase = clockMinutes + extendedMinutes
+        let reducedBonusMinutes = Int((Double(totalNightCreditedBase) * CLTRuleConstants.nightHourReductionBonusRatio).rounded())
+
+        guard totalNightCreditedBase > 0 else {
+            return (0, 0, 0, nil)
+        }
+
+        let article = extendedMinutes > 0 ? "Art. 73 CLT / Súmula 60, II TST" : "Art. 73 CLT"
+        let detail: String
+        if extendedMinutes > 0 {
+            detail = "\(TimeFormatter.duration(clockMinutes)) between 22:00–05:00 + \(TimeFormatter.duration(extendedMinutes)) post-05:00 extension (+\(TimeFormatter.duration(reducedBonusMinutes)) reduced-hour credit)."
+        } else {
+            detail = "\(TimeFormatter.duration(clockMinutes)) between 22:00–05:00 (+\(TimeFormatter.duration(reducedBonusMinutes)) reduced-hour credit)."
+        }
+
+        return (
+            clockMinutes,
+            extendedMinutes,
+            reducedBonusMinutes,
+            CLTNotice(
+                article: article,
+                title: "Night shift hours detected",
+                detail: detail,
+                severity: .info
+            )
+        )
+    }
+
+    static func computeExpectedClockOut(
+        entry: WorkEntry,
+        closedWorkedMinutes: Int,
+        totalBreakMinutes: Int,
+        expectedMinutes: Int,
+        scheduleWindow: DayScheduleWindow?
+    ) -> Int? {
+        let sorted = entry.sortedPunches
+        guard !entry.isComplete,
+              sorted.count % 2 == 1,
+              let openStart = sorted.last?.minutesFromMidnight,
+              expectedMinutes > 0 else {
+            return nil
+        }
+        let remainingWork = max(0, expectedMinutes - closedWorkedMinutes)
+        let plannedBreak = scheduleWindow?.breakMinutes ?? 0
+        let remainingPlannedBreak = max(0, plannedBreak - totalBreakMinutes)
+        return openStart + remainingWork + remainingPlannedBreak
+    }
+
+    private static func overlapMinutes(in intervals: [(Int, Int)], with windows: [(Int, Int)]) -> Int {
         var total = 0
         for interval in intervals {
-            for window in nightWindows {
+            for window in windows {
                 let start = max(interval.0, window.0)
                 let end = min(interval.1, window.1)
                 if end > start {

@@ -219,9 +219,21 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             }
         } else {
             // Currently on break / paused: schedule alert when cumulative break time reaches today's break target.
-            // Skip if the user has already reached their full daily worked time target (likely clocked out for the day).
+            // Skip if the user has already reached their full daily worked time target (likely clocked out for the day)
+            // or if Art. 74 § 2º pre-assigned break applies to this 2-mark day spanning the scheduled break.
             let targetBreak = window.breakMinutes
-            let alreadyFinishedDay = window.netMinutes > 0 && closedWorkedMinutes >= window.netMinutes
+            let hasPreAssignedCompletedBreak: Bool = {
+                guard schedule.usePreAssignedBreak,
+                      sorted.count == 2,
+                      let bs = window.breakStartMinutes,
+                      let be = window.breakEndMinutes,
+                      be > bs else {
+                    return false
+                }
+                return sorted[0].minutesFromMidnight < bs && sorted[1].minutesFromMidnight > be
+            }()
+            let alreadyFinishedDay = hasPreAssignedCompletedBreak
+                || (window.netMinutes > 0 && closedWorkedMinutes >= window.netMinutes)
             if schedule.notifyOnBreakTimeReached,
                targetBreak > 0,
                !alreadyFinishedDay,

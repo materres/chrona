@@ -171,6 +171,24 @@ struct EntryEditorSheet: View {
                         )
                     }
 
+                    if eval.usedPreAssignedBreak {
+                        LabeledContent("Pre-Assigned Break", value: "Art. 74 § 2º CLT")
+                            .font(.caption)
+                    }
+                    if eval.suppressedBreakMinutes > 0 {
+                        LabeledContent("Suppressed Break (Art. 71 § 4º)") {
+                            Text("\(TimeFormatter.duration(eval.suppressedBreakMinutes)) (+50%)")
+                                .monospacedDigit()
+                                .foregroundStyle(Color.appWarning)
+                        }
+                    }
+                    if eval.interjornadaDeficitMinutes > 0 {
+                        LabeledContent("Interjornada Deficit (Art. 66)") {
+                            Text("\(TimeFormatter.duration(eval.interjornadaDeficitMinutes)) (+50%)")
+                                .monospacedDigit()
+                                .foregroundStyle(Color.appNegative)
+                        }
+                    }
                     if eval.nightClockMinutes > 0 {
                         LabeledContent("Night Bonus (Art. 73)") {
                             Text("+\(TimeFormatter.duration(eval.nightReducedBonusMinutes))")

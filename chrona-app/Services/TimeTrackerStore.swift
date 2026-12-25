@@ -241,7 +241,7 @@ final class TimeTrackerStore {
 
     func exportCSV() -> String {
         var lines: [String] = [
-            "Date,Status,Mark Count,Time Marks,Worked,Break Total,Expected,Balance,Tolerance Applied,Night Minutes,Notes"
+            "Date,Status,Mark Count,Time Marks,Worked,Break Total,Suppressed Break (Art. 71 §4),Expected,Balance,Tolerance Applied,Interjornada Deficit (Art. 66),Night Minutes,Notes"
         ]
 
         let ordered = entries.sorted { $0.dateKey < $1.dateKey }
@@ -250,7 +250,7 @@ final class TimeTrackerStore {
             let marks = entry.sortedPunches.map { TimeFormatter.clock($0.minutesFromMidnight) }.joined(separator: " | ")
             let safeNotes = entry.notes.replacingOccurrences(of: "\"", with: "\"\"")
             lines.append(
-                "\(entry.dateKey),\(entry.status.title),\(entry.punches.count),\"\(marks)\",\(TimeFormatter.compactClockDuration(eval.workedMinutes)),\(TimeFormatter.compactClockDuration(eval.breakMinutes)),\(TimeFormatter.compactClockDuration(eval.expectedMinutes)),\(TimeFormatter.signedDuration(eval.balanceMinutes)),\(eval.toleranceApplied ? "Yes" : "No"),\(eval.nightClockMinutes),\"\(safeNotes)\""
+                "\(entry.dateKey),\(entry.status.title),\(entry.punches.count),\"\(marks)\",\(TimeFormatter.compactClockDuration(eval.workedMinutes)),\(TimeFormatter.compactClockDuration(eval.breakMinutes)),\(TimeFormatter.compactClockDuration(eval.suppressedBreakMinutes)),\(TimeFormatter.compactClockDuration(eval.expectedMinutes)),\(TimeFormatter.signedDuration(eval.balanceMinutes)),\(eval.toleranceApplied ? "Yes" : "No"),\(TimeFormatter.compactClockDuration(eval.interjornadaDeficitMinutes)),\(eval.nightClockMinutes),\"\(safeNotes)\""
             )
         }
         return lines.joined(separator: "\n")
