@@ -239,7 +239,7 @@ struct TodayView: View {
             HStack(spacing: 12) {
                 Button {
                     withAnimation(.snappy(duration: 0.3)) {
-                        store.addTimeMarkNow()
+                        _ = store.addTimeMarkNow()
                     }
                     punchFeedbackTrigger += 1
                 } label: {

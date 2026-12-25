@@ -97,7 +97,7 @@ final class TimeTrackerStore {
     private let persistenceURL: URL?
     private let calendar: Calendar
     private var isReloadingFromDisk = false
-    nonisolated(unsafe) private var isObservingDarwinNotification = false
+    private let hasDarwinObserver: Bool
 
     init(usePersistence: Bool = true, calendar: Calendar = .current) {
         self.calendar = calendar
@@ -108,6 +108,7 @@ final class TimeTrackerStore {
         } else {
             self.persistenceURL = nil
         }
+        self.hasDarwinObserver = (self.persistenceURL != nil)
 
         if let payload = SharedPersistence.load(from: self.persistenceURL) {
             self.schedule = payload.schedule
@@ -120,7 +121,7 @@ final class TimeTrackerStore {
             save()
         }
 
-        if self.persistenceURL != nil {
+        if self.hasDarwinObserver {
             let observer = Unmanaged.passUnretained(self).toOpaque()
             CFNotificationCenterAddObserver(
                 CFNotificationCenterGetDarwinNotifyCenter(),
@@ -136,12 +137,11 @@ final class TimeTrackerStore {
                 nil,
                 .deliverImmediately
             )
-            self.isObservingDarwinNotification = true
         }
     }
 
     deinit {
-        if isObservingDarwinNotification {
+        if hasDarwinObserver {
             CFNotificationCenterRemoveObserver(
                 CFNotificationCenterGetDarwinNotifyCenter(),
                 Unmanaged.passUnretained(self).toOpaque(),

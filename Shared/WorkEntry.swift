@@ -3,7 +3,7 @@ import Foundation
 /// Legacy role metadata kept for backward compatibility with existing saved records.
 /// For modern multi-mark days (2, 4, 6, 8+ marks), alternating chronological position determines
 /// whether a punch is Clock In (even index) or Clock Out / Break (odd index).
-enum PunchType: String, Codable, CaseIterable, Identifiable, Sendable {
+nonisolated enum PunchType: String, Codable, CaseIterable, Identifiable, Sendable {
     case clockIn
     case breakStart
     case breakEnd
@@ -48,7 +48,7 @@ enum PunchType: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 }
 
-struct PunchSlotInfo: Equatable, Sendable {
+nonisolated struct PunchSlotInfo: Equatable, Sendable {
     let index: Int
     let isClockIn: Bool
     let title: String
@@ -173,7 +173,7 @@ struct PunchSlotInfo: Equatable, Sendable {
     }
 }
 
-struct PunchRecord: Codable, Identifiable, Equatable, Sendable {
+nonisolated struct PunchRecord: Codable, Identifiable, Equatable, Sendable {
     var id: UUID = UUID()
     /// Minutes from midnight (e.g., 540 = 09:00). Can exceed 1440 for overnight shifts ending after midnight.
     var minutesFromMidnight: Int
@@ -206,7 +206,7 @@ struct PunchRecord: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
-enum DayStatus: String, Codable, CaseIterable, Identifiable, Sendable {
+nonisolated enum DayStatus: String, Codable, CaseIterable, Identifiable, Sendable {
     case normal
     case holiday
     case compensatoryOff
@@ -267,7 +267,7 @@ enum DayStatus: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 }
 
-struct WorkEntry: Codable, Identifiable, Equatable, Sendable {
+nonisolated struct WorkEntry: Codable, Identifiable, Equatable, Sendable {
     var id: UUID = UUID()
     /// Stable calendar key formatted as "yyyy-MM-dd".
     var dateKey: String
@@ -370,15 +370,7 @@ struct WorkEntry: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
-enum DateKey {
-    private static let formatter: DateFormatter = {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        return f
-    }()
-
+nonisolated enum DateKey {
     static func string(from date: Date, calendar: Calendar = .current) -> String {
         let comps = calendar.dateComponents([.year, .month, .day], from: date)
         let y = comps.year ?? 2026
@@ -388,6 +380,13 @@ enum DateKey {
     }
 
     static func date(from key: String) -> Date? {
-        formatter.date(from: key)
+        let parts = key.split(separator: "-")
+        guard parts.count == 3,
+              let y = Int(parts[0]),
+              let m = Int(parts[1]),
+              let d = Int(parts[2]) else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return calendar.date(from: DateComponents(year: y, month: m, day: d))
     }
 }

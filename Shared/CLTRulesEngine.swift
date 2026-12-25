@@ -35,13 +35,13 @@ nonisolated enum CLTRuleConstants {
     static let nightHourReductionBonusRatio = (60.0 / 52.5) - 1.0
 }
 
-enum CLTNoticeSeverity: String, Sendable {
+nonisolated enum CLTNoticeSeverity: String, Sendable {
     case info
     case warning
     case critical
 }
 
-struct CLTNotice: Identifiable, Equatable, Sendable {
+nonisolated struct CLTNotice: Identifiable, Equatable, Sendable {
     var id: String { "\(article)-\(title)" }
     let article: String
     let title: String
@@ -49,7 +49,7 @@ struct CLTNotice: Identifiable, Equatable, Sendable {
     let severity: CLTNoticeSeverity
 }
 
-enum TimeFormatter {
+nonisolated enum TimeFormatter {
     static func clock(_ totalMinutes: Int) -> String {
         let normalized = ((totalMinutes % 1440) + 1440) % 1440
         let hours = normalized / 60
@@ -104,7 +104,7 @@ nonisolated struct BreakEvaluation: Equatable, Sendable {
     let wasPreAssigned: Bool
 }
 
-struct DailyEvaluation: Equatable, Sendable {
+nonisolated struct DailyEvaluation: Equatable, Sendable {
     let dateKey: String
     let date: Date
     let status: DayStatus
@@ -136,7 +136,7 @@ struct DailyEvaluation: Equatable, Sendable {
     }
 }
 
-struct BalanceSummary: Equatable, Sendable {
+nonisolated struct BalanceSummary: Equatable, Sendable {
     let totalBalanceMinutes: Int
     let totalWorkedMinutes: Int
     let totalExpectedMinutes: Int
@@ -168,7 +168,7 @@ struct BalanceSummary: Equatable, Sendable {
     )
 }
 
-enum CLTRulesEngine {
+nonisolated enum CLTRulesEngine {
     static let maxPunchTolerance = CLTRuleConstants.maxPunchToleranceMinutes
     static let maxDailyTolerance = CLTRuleConstants.maxDailyToleranceMinutes
     static let maxDailyOvertimeMinutes = CLTRuleConstants.maxDailyOvertimeMinutes

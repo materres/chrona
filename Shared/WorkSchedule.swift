@@ -2,7 +2,7 @@ import Foundation
 
 /// Configurable work schedule modeled after Brazilian CLT (Consolidação das Leis do Trabalho).
 /// Times are stored as minutes from midnight (0...1439) for timezone-safe calculations.
-struct WorkSchedule: Codable, Equatable, Sendable {
+nonisolated struct WorkSchedule: Codable, Equatable, Sendable {
     var startMinutes: Int
     var breakStartMinutes: Int
     var breakEndMinutes: Int
@@ -334,7 +334,7 @@ struct WorkSchedule: Codable, Equatable, Sendable {
     }
 }
 
-struct DayScheduleWindow: Equatable, Sendable {
+nonisolated struct DayScheduleWindow: Equatable, Sendable {
     let startMinutes: Int
     let breakStartMinutes: Int?
     let breakEndMinutes: Int?
@@ -350,7 +350,7 @@ struct DayScheduleWindow: Equatable, Sendable {
     }
 }
 
-struct WorkSchedulePreset: Identifiable {
+nonisolated struct WorkSchedulePreset: Identifiable, Sendable {
     let id: String
     let title: String
     let subtitle: String

@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import UserNotifications
 
-enum ScheduleAlertKind: String, CaseIterable, Sendable {
+nonisolated enum ScheduleAlertKind: String, CaseIterable, Sendable {
     case start
     case breakStart
     case breakEnd
@@ -47,7 +47,7 @@ enum ScheduleAlertKind: String, CaseIterable, Sendable {
     }
 }
 
-struct ProgressNotificationTarget: Equatable, Sendable {
+nonisolated struct ProgressNotificationTarget: Equatable, Sendable {
     let kind: ScheduleAlertKind
     let fireDate: Date
     let targetDurationMinutes: Int
@@ -59,11 +59,11 @@ struct ProgressNotificationTarget: Equatable, Sendable {
 final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     static let shared = NotificationManager()
 
-    static let categoryIdentifier = "CHRONA_SCHEDULE_ALERT"
-    static let addTimeMarkActionIdentifier = "CHRONA_ADD_TIME_MARK"
-    private static let schedulePrefix = "chrona.schedule."
-    private static let progressPrefix = "chrona.progress."
-    private static let testIdentifier = "chrona.test.alert"
+    nonisolated static let categoryIdentifier = "CHRONA_SCHEDULE_ALERT"
+    nonisolated static let addTimeMarkActionIdentifier = "CHRONA_ADD_TIME_MARK"
+    nonisolated private static let schedulePrefix = "chrona.schedule."
+    nonisolated private static let progressPrefix = "chrona.progress."
+    nonisolated private static let testIdentifier = "chrona.test.alert"
 
     var authorizationStatus: UNAuthorizationStatus = .notDetermined
     var scheduledCount: Int = 0
