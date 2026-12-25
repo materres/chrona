@@ -20,9 +20,19 @@ final class TimeTrackerStore {
             if persistenceURL != nil && schedule != oldValue {
                 let updated = schedule
                 let today = todayEntry
+                let periods = timeOffPeriods
+                let allEntries = entries
                 Task {
-                    await NotificationManager.shared.syncScheduleNotifications(for: updated)
-                    await NotificationManager.shared.syncProgressNotifications(entry: today, schedule: updated)
+                    await NotificationManager.shared.syncScheduleNotifications(
+                        for: updated,
+                        timeOffPeriods: periods,
+                        entries: allEntries
+                    )
+                    await NotificationManager.shared.syncProgressNotifications(
+                        entry: today,
+                        schedule: updated,
+                        timeOffPeriods: periods
+                    )
                 }
                 WatchSyncManager.shared.pushSnapshot()
                 WidgetCenter.shared.reloadTimelines(ofKind: ChronaWidgetConstants.widgetKind)
@@ -37,8 +47,46 @@ final class TimeTrackerStore {
             if persistenceURL != nil {
                 let today = todayEntry
                 let currentSchedule = schedule
+                let periods = timeOffPeriods
+                let allEntries = entries
                 Task {
-                    await NotificationManager.shared.syncProgressNotifications(entry: today, schedule: currentSchedule)
+                    await NotificationManager.shared.syncScheduleNotifications(
+                        for: currentSchedule,
+                        timeOffPeriods: periods,
+                        entries: allEntries
+                    )
+                    await NotificationManager.shared.syncProgressNotifications(
+                        entry: today,
+                        schedule: currentSchedule,
+                        timeOffPeriods: periods
+                    )
+                }
+                WatchSyncManager.shared.pushSnapshot()
+                WidgetCenter.shared.reloadTimelines(ofKind: ChronaWidgetConstants.widgetKind)
+            }
+        }
+    }
+
+    var timeOffPeriods: [TimeOffPeriod] {
+        didSet {
+            guard !isReloadingFromDisk else { return }
+            save()
+            if persistenceURL != nil && timeOffPeriods != oldValue {
+                let today = todayEntry
+                let currentSchedule = schedule
+                let periods = timeOffPeriods
+                let allEntries = entries
+                Task {
+                    await NotificationManager.shared.syncScheduleNotifications(
+                        for: currentSchedule,
+                        timeOffPeriods: periods,
+                        entries: allEntries
+                    )
+                    await NotificationManager.shared.syncProgressNotifications(
+                        entry: today,
+                        schedule: currentSchedule,
+                        timeOffPeriods: periods
+                    )
                 }
                 WatchSyncManager.shared.pushSnapshot()
                 WidgetCenter.shared.reloadTimelines(ofKind: ChronaWidgetConstants.widgetKind)
@@ -64,9 +112,11 @@ final class TimeTrackerStore {
         if let payload = SharedPersistence.load(from: self.persistenceURL) {
             self.schedule = payload.schedule
             self.entries = payload.entries.sorted { $0.dateKey > $1.dateKey }
+            self.timeOffPeriods = payload.timeOffPeriods.sorted { $0.startDateKey > $1.startDateKey }
         } else {
             self.schedule = .defaultCLT8x40
             self.entries = Self.makeSampleEntries(schedule: .defaultCLT8x40, calendar: calendar)
+            self.timeOffPeriods = []
             save()
         }
 
@@ -110,7 +160,60 @@ final class TimeTrackerStore {
     }
 
     var todayEntry: WorkEntry {
-        entry(for: todayKey) ?? WorkEntry(dateKey: todayKey)
+        if let existing = entry(for: todayKey) {
+            if existing.punches.isEmpty && existing.status == .normal,
+               let period = timeOffPeriod(on: todayKey) {
+                var copy = existing
+                copy.status = period.kind.dayStatus
+                return copy
+            }
+            return existing
+        }
+        if let period = timeOffPeriod(on: todayKey) {
+            return WorkEntry(dateKey: todayKey, status: period.kind.dayStatus)
+        }
+        return WorkEntry(dateKey: todayKey)
+    }
+
+    var isTodaySilenced: Bool {
+        isDateSilenced(Date())
+    }
+
+    func timeOffPeriod(on dateKey: String) -> TimeOffPeriod? {
+        timeOffPeriods.first { $0.contains(dateKey: dateKey) }
+    }
+
+    func timeOffPeriod(on date: Date) -> TimeOffPeriod? {
+        timeOffPeriod(on: DateKey.string(from: date, calendar: calendar))
+    }
+
+    func isDateSilenced(_ date: Date) -> Bool {
+        NotificationManager.isDateSilenced(
+            date,
+            timeOffPeriods: timeOffPeriods,
+            entries: entries,
+            calendar: calendar
+        )
+    }
+
+    func upsertTimeOffPeriod(_ period: TimeOffPeriod) {
+        let normalized = TimeOffPeriod(
+            id: period.id,
+            kind: period.kind,
+            startDateKey: period.startDateKey,
+            endDateKey: period.endDateKey,
+            notes: period.notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        )
+        if let index = timeOffPeriods.firstIndex(where: { $0.id == normalized.id }) {
+            timeOffPeriods[index] = normalized
+        } else {
+            timeOffPeriods.append(normalized)
+        }
+        timeOffPeriods.sort { $0.startDateKey > $1.startDateKey }
+    }
+
+    func deleteTimeOffPeriod(id: UUID) {
+        timeOffPeriods.removeAll { $0.id == id }
     }
 
     func entry(for dateKey: String) -> WorkEntry? {
@@ -270,9 +373,11 @@ final class TimeTrackerStore {
             return
         }
         let sortedEntries = payload.entries.sorted { $0.dateKey > $1.dateKey }
+        let sortedPeriods = payload.timeOffPeriods.sorted { $0.startDateKey > $1.startDateKey }
         let scheduleChanged = payload.schedule != self.schedule
         let entriesChanged = sortedEntries != self.entries
-        guard scheduleChanged || entriesChanged else { return }
+        let periodsChanged = sortedPeriods != self.timeOffPeriods
+        guard scheduleChanged || entriesChanged || periodsChanged else { return }
 
         isReloadingFromDisk = true
         defer { isReloadingFromDisk = false }
@@ -283,21 +388,36 @@ final class TimeTrackerStore {
         if entriesChanged {
             self.entries = sortedEntries
         }
+        if periodsChanged {
+            self.timeOffPeriods = sortedPeriods
+        }
 
         let updatedSchedule = self.schedule
         let today = self.todayEntry
+        let updatedPeriods = self.timeOffPeriods
+        let updatedEntries = self.entries
         Task {
-            if scheduleChanged {
-                await NotificationManager.shared.syncScheduleNotifications(for: updatedSchedule)
-            }
-            await NotificationManager.shared.syncProgressNotifications(entry: today, schedule: updatedSchedule)
+            await NotificationManager.shared.syncScheduleNotifications(
+                for: updatedSchedule,
+                timeOffPeriods: updatedPeriods,
+                entries: updatedEntries
+            )
+            await NotificationManager.shared.syncProgressNotifications(
+                entry: today,
+                schedule: updatedSchedule,
+                timeOffPeriods: updatedPeriods
+            )
         }
         WatchSyncManager.shared.pushSnapshot()
     }
 
     private func save() {
         guard let persistenceURL else { return }
-        let payload = PersistedPayload(schedule: schedule, entries: entries)
+        let payload = PersistedPayload(
+            schedule: schedule,
+            entries: entries,
+            timeOffPeriods: timeOffPeriods
+        )
         SharedPersistence.save(payload, to: persistenceURL)
     }
 

@@ -123,6 +123,17 @@ struct ScheduleSettingsView: View {
                 LabeledContent("Weekly Alerts Scheduled", value: "\(notifications.scheduledCount)")
                     .monospacedDigit()
 
+                LabeledContent("Silenced Periods") {
+                    if store.isTodaySilenced {
+                        Text("Silenced today (\(store.timeOffPeriods.count))")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.appSecondaryAccent)
+                    } else {
+                        Text("\(store.timeOffPeriods.count)")
+                            .monospacedDigit()
+                    }
+                }
+
                 if let nextProgress = notifications.nextProgressAlertSummary {
                     LabeledContent("Next Goal Alert", value: nextProgress)
                         .monospacedDigit()
@@ -171,8 +182,16 @@ struct ScheduleSettingsView: View {
                         let granted = await notifications.requestAuthorization()
                         if granted {
                             store.schedule.notificationsEnabled = true
-                            await notifications.syncScheduleNotifications(for: store.schedule)
-                            await notifications.syncProgressNotifications(entry: store.todayEntry, schedule: store.schedule)
+                            await notifications.syncScheduleNotifications(
+                                for: store.schedule,
+                                timeOffPeriods: store.timeOffPeriods,
+                                entries: store.entries
+                            )
+                            await notifications.syncProgressNotifications(
+                                entry: store.todayEntry,
+                                schedule: store.schedule,
+                                timeOffPeriods: store.timeOffPeriods
+                            )
                         } else {
                             store.schedule.notificationsEnabled = false
                         }
@@ -180,8 +199,16 @@ struct ScheduleSettingsView: View {
                 } else {
                     store.schedule.notificationsEnabled = false
                     Task {
-                        await notifications.syncScheduleNotifications(for: store.schedule)
-                        await notifications.syncProgressNotifications(entry: store.todayEntry, schedule: store.schedule)
+                        await notifications.syncScheduleNotifications(
+                            for: store.schedule,
+                            timeOffPeriods: store.timeOffPeriods,
+                            entries: store.entries
+                        )
+                        await notifications.syncProgressNotifications(
+                            entry: store.todayEntry,
+                            schedule: store.schedule,
+                            timeOffPeriods: store.timeOffPeriods
+                        )
                     }
                 }
             }

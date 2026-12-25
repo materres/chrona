@@ -4,6 +4,7 @@ enum AppTab: String, Hashable {
     case today
     case balance
     case history
+    case calendar
     case settings
 }
 
@@ -50,6 +51,13 @@ struct ContentView: View {
                 )
             }
 
+            Tab("Calendar", systemImage: "calendar", value: AppTab.calendar) {
+                TimeOffCalendarView(
+                    store: store,
+                    appearanceMode: appearanceModeBinding
+                )
+            }
+
             Tab("Settings", systemImage: "slider.horizontal.3", value: AppTab.settings) {
                 ScheduleSettingsView(
                     store: store,
@@ -70,6 +78,13 @@ struct ContentView: View {
                 WatchSyncManager.shared.pushSnapshot()
                 Task {
                     await NotificationManager.shared.refreshStatus()
+                    if store.schedule.notificationsEnabled {
+                        await NotificationManager.shared.syncScheduleNotifications(
+                            for: store.schedule,
+                            timeOffPeriods: store.timeOffPeriods,
+                            entries: store.entries
+                        )
+                    }
                 }
             }
         }

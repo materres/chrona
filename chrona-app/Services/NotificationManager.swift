@@ -69,6 +69,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     var scheduledCount: Int = 0
     var nextProgressAlertSummary: String?
     var lastActionMessage: String?
+    var isTodaySilenced: Bool = false
 
     private var scheduleSyncGeneration: Int = 0
     private var progressSyncGeneration: Int = 0
@@ -89,8 +90,16 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         Task {
             await refreshStatus()
             if store.schedule.notificationsEnabled && isAuthorized {
-                await syncScheduleNotifications(for: store.schedule)
-                await syncProgressNotifications(entry: store.todayEntry, schedule: store.schedule)
+                await syncScheduleNotifications(
+                    for: store.schedule,
+                    timeOffPeriods: store.timeOffPeriods,
+                    entries: store.entries
+                )
+                await syncProgressNotifications(
+                    entry: store.todayEntry,
+                    schedule: store.schedule,
+                    timeOffPeriods: store.timeOffPeriods
+                )
             }
         }
     }
@@ -123,6 +132,9 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func refreshStatus() async {
+        if let store {
+            isTodaySilenced = store.isTodaySilenced
+        }
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         authorizationStatus = settings.authorizationStatus
 
@@ -158,14 +170,104 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    nonisolated static func isDateSilenced(
+        _ date: Date,
+        timeOffPeriods: [TimeOffPeriod],
+        entries: [WorkEntry],
+        calendar: Calendar = .current
+    ) -> Bool {
+        let key = DateKey.string(from: date, calendar: calendar)
+        if timeOffPeriods.contains(where: { $0.contains(dateKey: key) }) {
+            return true
+        }
+        if let entry = entries.first(where: { $0.dateKey == key }), entry.status.silencesNotifications {
+            return true
+        }
+        return false
+    }
+
+    nonisolated static func hasUpcomingSilencedDates(
+        from now: Date,
+        lookaheadDays: Int = 90,
+        timeOffPeriods: [TimeOffPeriod],
+        entries: [WorkEntry],
+        calendar: Calendar = .current
+    ) -> Bool {
+        let startOfToday = calendar.startOfDay(for: now)
+        let horizonDate = calendar.date(byAdding: .day, value: lookaheadDays, to: startOfToday) ?? startOfToday
+        let todayKey = DateKey.string(from: startOfToday, calendar: calendar)
+        let horizonKey = DateKey.string(from: horizonDate, calendar: calendar)
+
+        if timeOffPeriods.contains(where: { $0.overlaps(startKey: todayKey, endKey: horizonKey) }) {
+            return true
+        }
+        return entries.contains {
+            $0.status.silencesNotifications && $0.dateKey >= todayKey && $0.dateKey <= horizonKey
+        }
+    }
+
+    nonisolated static func computeDatedScheduleTriggers(
+        for schedule: WorkSchedule,
+        timeOffPeriods: [TimeOffPeriod],
+        entries: [WorkEntry],
+        now: Date = Date(),
+        maxRequests: Int = 56,
+        maxLookaheadDays: Int = 120,
+        calendar: Calendar = .current
+    ) -> [(identifier: String, kind: ScheduleAlertKind, date: Date, scheduledMinutes: Int)] {
+        guard schedule.notificationsEnabled, maxRequests > 0 else { return [] }
+        let startOfToday = calendar.startOfDay(for: now)
+        var results: [(identifier: String, kind: ScheduleAlertKind, date: Date, scheduledMinutes: Int)] = []
+
+        for offset in 0...maxLookaheadDays {
+            guard results.count < maxRequests else { break }
+            guard let day = calendar.date(byAdding: .day, value: offset, to: startOfToday) else { continue }
+            if isDateSilenced(day, timeOffPeriods: timeOffPeriods, entries: entries, calendar: calendar) {
+                continue
+            }
+            let weekday = calendar.component(.weekday, from: day)
+            guard let window = schedule.window(forWeekday: weekday) else { continue }
+
+            var events: [(ScheduleAlertKind, Int)] = []
+            if schedule.notifyOnStart {
+                events.append((.start, window.startMinutes))
+            }
+            if schedule.notifyOnBreakStart, let bs = window.breakStartMinutes {
+                events.append((.breakStart, bs))
+            }
+            if schedule.notifyOnBreakEnd, let be = window.breakEndMinutes {
+                events.append((.breakEnd, be))
+            }
+            if schedule.notifyOnEnd {
+                events.append((.end, window.endMinutes))
+            }
+
+            let dateKey = DateKey.string(from: day, calendar: calendar)
+            for (kind, totalMinutes) in events {
+                guard results.count < maxRequests else { break }
+                let normalized = ((totalMinutes % 1440) + 1440) % 1440
+                guard let fireDate = calendar.date(byAdding: .minute, value: normalized, to: day),
+                      fireDate > now else { continue }
+                let identifier = "\(Self.schedulePrefix)\(dateKey).\(kind.rawValue)"
+                results.append((identifier: identifier, kind: kind, date: fireDate, scheduledMinutes: normalized))
+            }
+        }
+
+        return results
+    }
+
     /// Computes dynamic one-shot notifications based on today's recorded marks and configured durations.
     nonisolated static func computeProgressTargets(
         entry: WorkEntry,
         schedule: WorkSchedule,
+        timeOffPeriods: [TimeOffPeriod] = [],
         now: Date = Date(),
         calendar: Calendar = .current
     ) -> [ProgressNotificationTarget] {
-        guard entry.status == .normal else { return [] }
+        guard entry.status == .normal, !entry.status.silencesNotifications else { return [] }
+        guard !isDateSilenced(now, timeOffPeriods: timeOffPeriods, entries: [entry], calendar: calendar) else {
+            return []
+        }
         guard entry.dateKey == DateKey.string(from: now, calendar: calendar) else { return [] }
         guard let window = schedule.window(for: now, calendar: calendar) else { return [] }
 
@@ -259,9 +361,18 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         return targets
     }
 
-    func syncScheduleNotifications(for schedule: WorkSchedule) async {
+    func syncScheduleNotifications(
+        for schedule: WorkSchedule,
+        timeOffPeriods: [TimeOffPeriod]? = nil,
+        entries: [WorkEntry]? = nil
+    ) async {
         scheduleSyncGeneration += 1
         let generation = scheduleSyncGeneration
+
+        let periods = timeOffPeriods ?? store?.timeOffPeriods ?? []
+        let allEntries = entries ?? store?.entries ?? []
+        let now = Date()
+        isTodaySilenced = Self.isDateSilenced(now, timeOffPeriods: periods, entries: allEntries)
 
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()
@@ -289,53 +400,86 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         }
 
         var createdCount = 0
+        let calendar = Calendar.current
 
-        for weekday in schedule.workingWeekdays.sorted() {
-            guard let window = schedule.window(forWeekday: weekday) else { continue }
+        if Self.hasUpcomingSilencedDates(from: now, timeOffPeriods: periods, entries: allEntries, calendar: calendar) {
+            let triggers = Self.computeDatedScheduleTriggers(
+                for: schedule,
+                timeOffPeriods: periods,
+                entries: allEntries,
+                now: now,
+                calendar: calendar
+            )
 
-            var events: [(ScheduleAlertKind, Int)] = []
-            if schedule.notifyOnStart {
-                events.append((.start, window.startMinutes))
-            }
-            if schedule.notifyOnBreakStart, let bs = window.breakStartMinutes {
-                events.append((.breakStart, bs))
-            }
-            if schedule.notifyOnBreakEnd, let be = window.breakEndMinutes {
-                events.append((.breakEnd, be))
-            }
-            if schedule.notifyOnEnd {
-                events.append((.end, window.endMinutes))
-            }
-
-            for (kind, totalMinutes) in events {
+            for item in triggers {
                 guard generation == scheduleSyncGeneration else { return }
-
-                let normalized = ((totalMinutes % 1440) + 1440) % 1440
-                let hour = normalized / 60
-                let minute = normalized % 60
-                let timeString = TimeFormatter.clock(normalized)
+                let timeString = TimeFormatter.clock(item.scheduledMinutes)
 
                 let content = UNMutableNotificationContent()
-                content.title = kind.title
-                content.body = kind.body(timeString: timeString)
+                content.title = item.kind.title
+                content.body = item.kind.body(timeString: timeString)
                 content.sound = .default
                 content.categoryIdentifier = Self.categoryIdentifier
                 content.userInfo = [
-                    "kind": kind.rawValue,
-                    "scheduledMinutes": normalized
+                    "kind": item.kind.rawValue,
+                    "scheduledMinutes": item.scheduledMinutes
                 ]
 
-                var components = DateComponents()
-                components.weekday = weekday
-                components.hour = hour
-                components.minute = minute
-
-                let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
-                let identifier = "\(Self.schedulePrefix)\(weekday).\(kind.rawValue)"
-                let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
+                let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: item.date)
+                let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+                let request = UNNotificationRequest(identifier: item.identifier, content: content, trigger: trigger)
 
                 try? await center.add(request)
                 createdCount += 1
+            }
+        } else {
+            for weekday in schedule.workingWeekdays.sorted() {
+                guard let window = schedule.window(forWeekday: weekday) else { continue }
+
+                var events: [(ScheduleAlertKind, Int)] = []
+                if schedule.notifyOnStart {
+                    events.append((.start, window.startMinutes))
+                }
+                if schedule.notifyOnBreakStart, let bs = window.breakStartMinutes {
+                    events.append((.breakStart, bs))
+                }
+                if schedule.notifyOnBreakEnd, let be = window.breakEndMinutes {
+                    events.append((.breakEnd, be))
+                }
+                if schedule.notifyOnEnd {
+                    events.append((.end, window.endMinutes))
+                }
+
+                for (kind, totalMinutes) in events {
+                    guard generation == scheduleSyncGeneration else { return }
+
+                    let normalized = ((totalMinutes % 1440) + 1440) % 1440
+                    let hour = normalized / 60
+                    let minute = normalized % 60
+                    let timeString = TimeFormatter.clock(normalized)
+
+                    let content = UNMutableNotificationContent()
+                    content.title = kind.title
+                    content.body = kind.body(timeString: timeString)
+                    content.sound = .default
+                    content.categoryIdentifier = Self.categoryIdentifier
+                    content.userInfo = [
+                        "kind": kind.rawValue,
+                        "scheduledMinutes": normalized
+                    ]
+
+                    var components = DateComponents()
+                    components.weekday = weekday
+                    components.hour = hour
+                    components.minute = minute
+
+                    let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+                    let identifier = "\(Self.schedulePrefix)\(weekday).\(kind.rawValue)"
+                    let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
+
+                    try? await center.add(request)
+                    createdCount += 1
+                }
             }
         }
 
@@ -347,10 +491,14 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     func syncProgressNotifications(
         entry: WorkEntry,
         schedule: WorkSchedule,
+        timeOffPeriods: [TimeOffPeriod]? = nil,
         now: Date = Date()
     ) async {
         progressSyncGeneration += 1
         let generation = progressSyncGeneration
+
+        let periods = timeOffPeriods ?? store?.timeOffPeriods ?? []
+        isTodaySilenced = Self.isDateSilenced(now, timeOffPeriods: periods, entries: store?.entries ?? [entry])
 
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()
@@ -377,7 +525,12 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             return
         }
 
-        let targets = Self.computeProgressTargets(entry: entry, schedule: schedule, now: now)
+        let targets = Self.computeProgressTargets(
+            entry: entry,
+            schedule: schedule,
+            timeOffPeriods: periods,
+            now: now
+        )
         var summary: String?
 
         for target in targets {
@@ -447,12 +600,21 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        if Thread.isMainThread {
-            completionHandler([.banner, .sound, .list])
-        } else {
-            DispatchQueue.main.async {
-                completionHandler([.banner, .sound, .list])
+        let identifier = notification.request.identifier
+        let decide: @Sendable () -> Void = {
+            MainActor.assumeIsolated {
+                if identifier != Self.testIdentifier, self.store?.isTodaySilenced == true {
+                    completionHandler([])
+                } else {
+                    completionHandler([.banner, .sound, .list])
+                }
             }
+        }
+
+        if Thread.isMainThread {
+            decide()
+        } else {
+            DispatchQueue.main.async(execute: decide)
         }
     }
 

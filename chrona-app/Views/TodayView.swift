@@ -22,6 +22,10 @@ struct TodayView: View {
                             notificationConfirmationBanner(message: actionMessage)
                         }
 
+                        if store.isTodaySilenced {
+                            silencedTodayBanner(entry: entry)
+                        }
+
                         heroCard(entry: entry, eval: eval)
                         actionControls(entry: entry)
 
@@ -76,6 +80,34 @@ struct TodayView: View {
                 .sensoryFeedback(.impact(weight: .medium), trigger: punchFeedbackTrigger)
             }
         }
+    }
+
+    private func silencedTodayBanner(entry: WorkEntry) -> some View {
+        let period = store.timeOffPeriod(on: store.todayKey)
+        let title = period?.kind.title ?? entry.status.title
+        let tint: Color = (period?.kind == .vacation || entry.status == .vacation) ? .appSecondaryAccent : .appDeepBlue
+        let subtitle = period.map { "\($0.formattedRange()) • Notifications silenced" } ?? "Notifications silenced today"
+
+        return HStack(spacing: 12) {
+            Image(systemName: "bell.slash.fill")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(tint)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(title) • Notifications Silenced")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.primary)
+                Text(subtitle)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(tint.opacity(0.12))
+        )
     }
 
     private func notificationConfirmationBanner(message: String) -> some View {

@@ -9,6 +9,24 @@ nonisolated enum ChronaWidgetConstants {
 nonisolated struct PersistedPayload: Codable, Sendable {
     var schedule: WorkSchedule
     var entries: [WorkEntry]
+    var timeOffPeriods: [TimeOffPeriod] = []
+
+    init(
+        schedule: WorkSchedule,
+        entries: [WorkEntry],
+        timeOffPeriods: [TimeOffPeriod] = []
+    ) {
+        self.schedule = schedule
+        self.entries = entries
+        self.timeOffPeriods = timeOffPeriods
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.schedule = try container.decode(WorkSchedule.self, forKey: .schedule)
+        self.entries = try container.decode([WorkEntry].self, forKey: .entries)
+        self.timeOffPeriods = try container.decodeIfPresent([TimeOffPeriod].self, forKey: .timeOffPeriods) ?? []
+    }
 }
 
 nonisolated enum SharedPersistence {

@@ -212,6 +212,7 @@ enum DayStatus: String, Codable, CaseIterable, Identifiable, Sendable {
     case compensatoryOff
     case medicalLeave
     case vacation
+    case shutdown
 
     var id: String { rawValue }
 
@@ -222,6 +223,7 @@ enum DayStatus: String, Codable, CaseIterable, Identifiable, Sendable {
         case .compensatoryOff: "Comp. Day Off"
         case .medicalLeave: "Medical Leave"
         case .vacation: "Vacation"
+        case .shutdown: "Shutdown"
         }
     }
 
@@ -232,6 +234,7 @@ enum DayStatus: String, Codable, CaseIterable, Identifiable, Sendable {
         case .compensatoryOff: "Folga Compensada"
         case .medicalLeave: "Atestado"
         case .vacation: "Férias"
+        case .shutdown: "Recesso / Coletivas"
         }
     }
 
@@ -242,15 +245,24 @@ enum DayStatus: String, Codable, CaseIterable, Identifiable, Sendable {
         case .compensatoryOff: "sparkles"
         case .medicalLeave: "cross.case.fill"
         case .vacation: "beach.umbrella.fill"
+        case .shutdown: "building.2.crop.circle.fill"
         }
     }
 
-    /// Whether the day waives expected hours (holiday, medical leave, vacation).
+    /// Whether the day waives expected hours (holiday, medical leave, vacation, shutdown).
     /// Note: compensatoryOff deducts from the hours bank (expected hours stay due unless worked).
     var excusesExpectedHours: Bool {
         switch self {
-        case .holiday, .medicalLeave, .vacation: true
+        case .holiday, .medicalLeave, .vacation, .shutdown: true
         case .normal, .compensatoryOff: false
+        }
+    }
+
+    /// Whether scheduled and progress notifications should be silenced on this day.
+    var silencesNotifications: Bool {
+        switch self {
+        case .vacation, .shutdown: true
+        case .normal, .holiday, .compensatoryOff, .medicalLeave: false
         }
     }
 }

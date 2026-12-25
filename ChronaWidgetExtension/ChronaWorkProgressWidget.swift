@@ -34,7 +34,11 @@ nonisolated struct ChronaWidgetEntry: TimelineEntry, Sendable {
     ) -> ChronaWidgetEntry {
         let todayKey = DateKey.string(from: date, calendar: calendar)
         let schedule = payload?.schedule ?? .defaultCLT8x40
-        let workEntry = payload?.entries.first(where: { $0.dateKey == todayKey }) ?? WorkEntry(dateKey: todayKey)
+        var workEntry = payload?.entries.first(where: { $0.dateKey == todayKey }) ?? WorkEntry(dateKey: todayKey)
+        if workEntry.punches.isEmpty && workEntry.status == .normal,
+           let period = payload?.timeOffPeriods.first(where: { $0.contains(dateKey: todayKey) }) {
+            workEntry.status = period.kind.dayStatus
+        }
         let refMinutes = TimeFormatter.minutes(from: date, calendar: calendar)
 
         let eval = CLTRulesEngine.evaluate(
