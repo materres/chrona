@@ -1,8 +1,8 @@
 ---
-description: Project-wide base rules for Chrona, enforcing git commit after every code modification.
+description: Project-wide base rules for Journey, enforcing git commit after every code modification.
 ---
 
-# Chrona Project Rules
+# Journey Project Rules
 
 ## Git Commit Requirement
 

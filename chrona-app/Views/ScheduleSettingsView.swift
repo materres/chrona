@@ -138,7 +138,7 @@ struct ScheduleSettingsView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundStyle(Color.appWarning)
-                        Text("Notifications are denied in System Settings. Enable them for Chrona to receive alerts.")
+                        Text("Notifications are denied in System Settings. Enable them for Journey to receive alerts.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

@@ -5,7 +5,7 @@ import WidgetKit
 struct PunchTimeMarkIntent: AppIntent {
     nonisolated static let title: LocalizedStringResource = "Register Time Mark"
     nonisolated static let description = IntentDescription(
-        "Records a new work time mark at the current time in Chrona."
+        "Records a new work time mark at the current time in Journey."
     )
     nonisolated static let openAppWhenRun: Bool = false
 

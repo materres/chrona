@@ -576,7 +576,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         }
 
         let content = UNMutableNotificationContent()
-        content.title = "Chrona Schedule Check"
+        content.title = "Journey Schedule Check"
         content.body = "Hold or expand this notification to tap \"Add Time Mark\" and record a punch now."
         content.sound = .default
         content.categoryIdentifier = Self.categoryIdentifier
