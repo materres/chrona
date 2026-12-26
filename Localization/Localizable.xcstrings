@@ -201,8 +201,59 @@
         }
       }
     },
+    "%@–%@ • %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@–%2$@ • %3$@"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
     "%lld": {
       "shouldTranslate": false
+    },
+    "%lld active": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld active"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld active"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ativa"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ativas"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld calendar days": {
       "localizations": {
@@ -564,6 +615,46 @@
         }
       }
     },
+    "%lld scheduled": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld scheduled"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld scheduled"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld agendado"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld agendados"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld working days": {
       "localizations": {
         "en": {
@@ -906,6 +997,16 @@
         }
       }
     },
+    "Articles & Jurisprudence": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artigos e Jurisprudência"
+          }
+        }
+      }
+    },
     "Automatically deduct scheduled break on 2-mark days spanning the break window.": {
       "localizations": {
         "pt-BR": {
@@ -1056,6 +1157,16 @@
         }
       }
     },
+    "Break Rules & Collective Agreements": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalos e Acordos Coletivos"
+          }
+        }
+      }
+    },
     "Break Start": {
       "localizations": {
         "pt-BR": {
@@ -1176,16 +1287,6 @@
         }
       }
     },
-    "CLT Calculation Rules": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Regras de Cálculo CLT"
-          }
-        }
-      }
-    },
     "CLT Notices": {
       "localizations": {
         "pt-BR": {
@@ -1222,6 +1323,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modelos Rápidos CLT"
+          }
+        }
+      }
+    },
+    "CLT Rules & Agreements": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regras e Acordos CLT"
           }
         }
       }
@@ -1372,6 +1483,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resumo Diário"
+          }
+        }
+      }
+    },
+    "Daily Hours": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horários Diários"
           }
         }
       }
@@ -1536,6 +1657,16 @@
         }
       }
     },
+    "Day Overrides": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exceções por Dia"
+          }
+        }
+      }
+    },
     "Day off": {
       "localizations": {
         "pt-BR": {
@@ -1656,6 +1787,16 @@
         }
       }
     },
+    "Denied": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Negadas"
+          }
+        }
+      }
+    },
     "Dim surface": {
       "localizations": {
         "pt-BR": {
@@ -1672,6 +1813,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desconsidera variações de até 5m por marcação e 10m no total diário."
+          }
+        }
+      }
+    },
+    "Dynamic Goal Alerts": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertas Dinâmicos de Meta"
           }
         }
       }
@@ -1892,6 +2043,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Meta Atingida"
+          }
+        }
+      }
+    },
+    "Goal alerts dynamically trigger once your recorded break or worked time reaches your daily target. Expand or hold any alert to tap \"Add Time Mark\" without opening the app.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os alertas de meta disparam automaticamente quando o intervalo ou tempo trabalhado atingir o objetivo diário. Expanda ou segure qualquer alerta para tocar em \"Registrar Ponto\" sem abrir o app."
           }
         }
       }
@@ -2212,6 +2373,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Último ponto desfeito"
+          }
+        }
+      }
+    },
+    "Legal Reference": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Referência Legal"
           }
         }
       }
@@ -2596,6 +2767,16 @@
         }
       }
     },
+    "Off": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativadas"
+          }
+        }
+      }
+    },
     "Offline ready": {
       "localizations": {
         "pt-BR": {
@@ -2846,6 +3027,16 @@
         }
       }
     },
+    "Permanently deletes all recorded workdays and time marks from this device.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclui permanentemente todos os dias trabalhados e marcações registrados neste dispositivo."
+          }
+        }
+      }
+    },
     "Permission required to send notifications.": {
       "localizations": {
         "pt-BR": {
@@ -3026,6 +3217,26 @@
         }
       }
     },
+    "Replaces your current history with realistic sample CLT workdays for testing and previewing balances.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substitui o histórico atual por dias úteis CLT fictícios realistas para testar e visualizar saldos."
+          }
+        }
+      }
+    },
+    "Reset": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redefinir"
+          }
+        }
+      }
+    },
     "Rest below 11 hours": {
       "localizations": {
         "pt-BR": {
@@ -3062,6 +3273,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retornar do intervalo"
+          }
+        }
+      }
+    },
+    "Sample & Reset Data": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dados de Exemplo e Redefinição"
+          }
+        }
+      }
+    },
+    "Sample Data": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dados de Exemplo"
           }
         }
       }
@@ -3106,12 +3337,12 @@
         }
       }
     },
-    "Schedule & Settings": {
+    "Schedule & Compliance": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jornada e Ajustes"
+            "value": "Jornada e Conformidade"
           }
         }
       }
@@ -3126,12 +3357,12 @@
         }
       }
     },
-    "Schedule alerts repeat on your active working days. Goal alerts dynamically trigger once your recorded break or worked time reaches your daily target. Expand or hold any alert to tap \"Add Time Mark\" without opening the app.": {
+    "Schedule alerts repeat on your active working days.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os alertas de jornada se repetem nos dias úteis ativos. Os alertas de meta disparam automaticamente quando o intervalo ou tempo trabalhado atingir o objetivo diário. Expanda ou segure qualquer alerta para tocar em \"Registrar Ponto\" sem abrir o app."
+            "value": "Os alertas de jornada se repetem nos dias úteis ativos."
           }
         }
       }
@@ -3196,6 +3427,16 @@
         }
       }
     },
+    "Shift Schedule Alerts": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertas de Horário"
+          }
+        }
+      }
+    },
     "Shifts over 4h require at least %@ of break.": {
       "localizations": {
         "pt-BR": {
@@ -3242,6 +3483,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Períodos Silenciados"
+          }
+        }
+      }
+    },
+    "Silenced today": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silenciadas hoje"
           }
         }
       }
@@ -3342,6 +3593,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Situação"
+          }
+        }
+      }
+    },
+    "Status & Diagnostics": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status e Diagnóstico"
           }
         }
       }
@@ -3572,6 +3833,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alerta de teste agendado para 5s. Minimize o app ou puxe a notificação para tocar em \"Registrar Ponto\"."
+          }
+        }
+      }
+    },
+    "Time & Night Shift": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tolerância e Adicional Noturno"
           }
         }
       }
