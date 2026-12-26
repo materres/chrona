@@ -52,7 +52,7 @@ struct TimeOffCalendarView: View {
                         .padding(.vertical, 12)
                     }
                     .buttonStyle(.glassProminent)
-                    .tint(.appAccent)
+                    .tint(.appAccentFill)
 
                     if store.timeOffPeriods.isEmpty {
                         emptyPeriodsCard
@@ -460,7 +460,7 @@ struct TimeOffPeriodSheet: View {
                                     .foregroundStyle(currentDays == days ? Color.white : Color.primary)
                                     .background(
                                         RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                            .fill(currentDays == days ? Color.appAccent : Color.appSubtleFill)
+                                            .fill(currentDays == days ? Color.appAccentFill : Color.appSubtleFill)
                                     )
                             }
                             .buttonStyle(.plain)

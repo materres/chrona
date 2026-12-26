@@ -33,6 +33,7 @@ struct DataManagementSettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .appGroupedScrollBackground()
         .navigationTitle("Sample & Reset Data")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)

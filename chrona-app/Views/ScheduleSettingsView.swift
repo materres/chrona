@@ -35,6 +35,7 @@ struct ScheduleSettingsView: View {
                 dataSection
             }
             .formStyle(.grouped)
+            .appGroupedScrollBackground()
             .navigationTitle("Settings")
         }
     }
@@ -131,7 +132,7 @@ struct ScheduleSettingsView: View {
                         .padding(.vertical, 14)
                         .background(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .fill(isSelected ? Color.appAccent : Color.appSubtleFill)
+                                .fill(isSelected ? Color.appAccentFill : Color.appSubtleFill)
                         )
                     }
                     .buttonStyle(.plain)

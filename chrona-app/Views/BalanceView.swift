@@ -142,7 +142,8 @@ struct BalanceView: View {
                 }
                 .chartYAxis {
                     AxisMarks(position: .leading) { value in
-                        AxisGridLine()
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                            .foregroundStyle(Color.primary.opacity(0.10))
                         AxisValueLabel {
                             if let hours = value.as(Double.self) {
                                 Text("\(Int(hours))h")
@@ -154,7 +155,7 @@ struct BalanceView: View {
                 .chartXAxis {
                     AxisMarks(values: .automatic(desiredCount: 5)) { value in
                         AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 3]))
-                            .foregroundStyle(Color.secondary.opacity(0.2))
+                            .foregroundStyle(Color.primary.opacity(0.10))
                         AxisValueLabel(centered: true) {
                             if let date = value.as(Date.self) {
                                 Text(date.formatted(.dateTime.day().month(.abbreviated)))
@@ -170,7 +171,7 @@ struct BalanceView: View {
                     legendDot(color: .appPositive, label: "Overtime")
                     legendDot(color: .appAccent, label: "On Target / Tol.")
                     legendDot(color: .appNegative, label: "Deficit")
-                    legendDot(color: .orange, label: "CLT Alert")
+                    legendDot(color: .appWarning, label: "CLT Alert")
                 }
                 .font(.caption2)
                 .foregroundStyle(.secondary)
@@ -191,7 +192,8 @@ struct BalanceView: View {
                 value: TimeFormatter.duration(summary.overtime50Minutes),
                 subtitle: String(localized: "Weekdays & Saturdays"),
                 symbol: "plus.circle.fill",
-                tint: .appPositive
+                tint: .appPositive,
+                isNested: false
             )
 
             MetricTile(
@@ -199,7 +201,8 @@ struct BalanceView: View {
                 value: TimeFormatter.duration(summary.overtime100Minutes),
                 subtitle: String(localized: "Sundays & holidays"),
                 symbol: "star.circle.fill",
-                tint: .appSecondaryAccent
+                tint: .appSecondaryAccent,
+                isNested: false
             )
 
             MetricTile(
@@ -207,7 +210,8 @@ struct BalanceView: View {
                 value: TimeFormatter.duration(summary.deficitMinutes),
                 subtitle: String(localized: "To compensate"),
                 symbol: "minus.circle.fill",
-                tint: .appNegative
+                tint: .appNegative,
+                isNested: false
             )
 
             MetricTile(
@@ -215,7 +219,8 @@ struct BalanceView: View {
                 value: "\(summary.toleranceAbsorbedDays)",
                 subtitle: String(localized: "Art. 58 § 1º (5/10m)"),
                 symbol: "checkmark.seal.fill",
-                tint: .appAccent
+                tint: .appAccent,
+                isNested: false
             )
 
             if summary.nightClockMinutes > 0 {
@@ -224,7 +229,8 @@ struct BalanceView: View {
                     value: TimeFormatter.duration(summary.nightClockMinutes),
                     subtitle: String(localized: "+\(TimeFormatter.duration(summary.nightReducedBonusMinutes)) bonus"),
                     symbol: "moon.stars.fill",
-                    tint: .appDeepBlue
+                    tint: .appDeepBlue,
+                    isNested: false
                 )
             }
 
@@ -234,7 +240,8 @@ struct BalanceView: View {
                     value: TimeFormatter.duration(summary.suppressedBreakMinutes),
                     subtitle: String(localized: "Art. 71 § 4º (indemnity)"),
                     symbol: "cup.and.saucer.fill",
-                    tint: .appWarning
+                    tint: .appWarning,
+                    isNested: false
                 )
             }
 
@@ -244,7 +251,8 @@ struct BalanceView: View {
                     value: TimeFormatter.duration(summary.interjornadaDeficitMinutes),
                     subtitle: String(localized: "Art. 66 / OJ 355 (+50%)"),
                     symbol: "bed.double.fill",
-                    tint: .appNegative
+                    tint: .appNegative,
+                    isNested: false
                 )
             }
 
@@ -254,7 +262,8 @@ struct BalanceView: View {
                     value: "\(summary.alertDaysCount)",
                     subtitle: String(localized: "Art. 71 / 59 / 66"),
                     symbol: "exclamationmark.triangle.fill",
-                    tint: .appWarning
+                    tint: .appWarning,
+                    isNested: false
                 )
             }
         }
@@ -281,7 +290,7 @@ struct BalanceView: View {
                                 if eval.hasWarnings {
                                     Image(systemName: "exclamationmark.triangle.fill")
                                         .font(.caption2)
-                                        .foregroundStyle(.orange)
+                                        .foregroundStyle(Color.appWarning)
                                 }
                             }
 

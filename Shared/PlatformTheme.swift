@@ -7,6 +7,12 @@ import AppKit
 #endif
 
 extension Color {
+    private enum DarkGroupedSurface {
+        case canvas
+        case card
+        case subtleFill
+    }
+
     private static func adaptive(
         light: (Double, Double, Double),
         dark: (Double, Double, Double)
@@ -24,6 +30,32 @@ extension Color {
         })
         #else
         return Color(red: dark.0, green: dark.1, blue: dark.2)
+        #endif
+    }
+
+    private static func groupedSurface(
+        light: (Double, Double, Double),
+        macDark: (Double, Double, Double),
+        role: DarkGroupedSurface
+    ) -> Color {
+        #if os(iOS) || os(tvOS) || os(visionOS)
+        return Color(uiColor: UIColor { traits in
+            if traits.userInterfaceStyle == .dark {
+                switch role {
+                case .canvas:
+                    return UIColor.systemGroupedBackground.resolvedColor(with: traits)
+                case .card:
+                    return UIColor.secondarySystemGroupedBackground.resolvedColor(with: traits)
+                case .subtleFill:
+                    return UIColor.tertiarySystemGroupedBackground.resolvedColor(with: traits)
+                }
+            }
+            return UIColor(red: light.0, green: light.1, blue: light.2, alpha: 1.0)
+        })
+        #elseif os(macOS)
+        return adaptive(light: light, dark: macDark)
+        #else
+        return Color(red: macDark.0, green: macDark.1, blue: macDark.2)
         #endif
     }
 
@@ -51,48 +83,116 @@ extension Color {
         )
     }
 
-    /// Soft glacier ice tint directly echoing the glass dial highlights (#CFE9F6).
-    static var appIceTint: Color {
+    /// WCAG AA white-label fill variants for solid buttons, selected pills, and active chips.
+    static var appAccentFill: Color {
         adaptive(
-            light: (0.812, 0.914, 0.965), // #CFE9F6
-            dark: (0.114, 0.204, 0.275)   // #1D3446
+            light: (0.114, 0.510, 0.780), // #1D82C7
+            dark: (0.102, 0.494, 0.761)   // #1A7EC2
         )
     }
 
-    /// Luminous glacier canvas echoing the icon backdrop (#F7FBFE → #E3EFF8) in Light, deep ocean slate in Dark.
+    static var appSecondaryAccentFill: Color {
+        adaptive(
+            light: (0.075, 0.545, 0.565), // #138B90
+            dark: (0.075, 0.525, 0.549)   // #13868C
+        )
+    }
+
+    static var appWarningFill: Color {
+        adaptive(
+            light: (0.788, 0.416, 0.016), // #C96A04
+            dark: (0.765, 0.400, 0.020)   // #C36605
+        )
+    }
+
+    static var appDeepBlueFill: Color {
+        adaptive(
+            light: (0.208, 0.369, 0.588), // #355E96
+            dark: (0.216, 0.384, 0.612)   // #37629C
+        )
+    }
+
+    /// Soft glacier ice tint echoing the glass dial highlights in Light, neutral elevated tint in Dark.
+    static var appIceTint: Color {
+        adaptive(
+            light: (0.812, 0.914, 0.965), // #CFE9F6
+            dark: (0.149, 0.149, 0.161)   // #262629
+        )
+    }
+
+    /// Subtle hairline border separating elevated cards cleanly in both appearances.
+    static var appCardBorder: Color {
+        #if os(watchOS)
+        Color.white.opacity(0.10)
+        #elseif os(iOS) || os(tvOS) || os(visionOS)
+        Color(uiColor: UIColor { traits in
+            if traits.userInterfaceStyle == .dark {
+                return UIColor(white: 1.0, alpha: traits.accessibilityContrast == .high ? 0.18 : 0.07)
+            }
+            return UIColor(red: 0.812, green: 0.914, blue: 0.965, alpha: 0.85)
+        })
+        #elseif os(macOS)
+        Color(nsColor: NSColor(name: nil) { appearance in
+            if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
+                return NSColor(srgbRed: 1.0, green: 1.0, blue: 1.0, alpha: 0.08)
+            }
+            return NSColor(srgbRed: 0.812, green: 0.914, blue: 0.965, alpha: 0.85)
+        })
+        #endif
+    }
+
+    /// Root canvas surface: soft glacier tint in Light, native OLED black (#000000) / elevated dark sheet in Dark.
     static var appCanvasBackground: Color {
         #if os(watchOS)
         Color.clear
         #else
-        adaptive(
-            light: (0.945, 0.969, 0.988), // #F1F7FC
-            dark: (0.039, 0.075, 0.102)   // #0A131A
+        groupedSurface(
+            light: (0.949, 0.965, 0.980), // #F2F6FA
+            macDark: (0.086, 0.086, 0.094), // #161618
+            role: .canvas
         )
         #endif
     }
 
-    /// Elevated crisp card surface for the content layer (non-glass, following Liquid Glass HIG).
+    /// Level-1 elevated card surface: white in Light, semantic secondarySystemGroupedBackground in Dark.
     static var appCardBackground: Color {
         #if os(watchOS)
         Color.secondary.opacity(0.14)
         #else
-        adaptive(
+        groupedSurface(
             light: (1.000, 1.000, 1.000), // #FFFFFF
-            dark: (0.071, 0.118, 0.157)   // #121E28
+            macDark: (0.133, 0.133, 0.145), // #222225
+            role: .card
         )
         #endif
     }
 
-    /// Subtle glacier-tinted inner surface inside cards (e.g., metric tiles, timeline rows).
+    /// Level-2 nested surface inside cards (e.g., metric tiles, timeline rows, chips).
     static var appSubtleFill: Color {
         #if os(watchOS)
         Color.secondary.opacity(0.10)
         #else
-        adaptive(
-            light: (0.902, 0.949, 0.980), // #E6F2FA
-            dark: (0.098, 0.157, 0.208)   // #192835
+        groupedSurface(
+            light: (0.914, 0.949, 0.976), // #E9F2F9
+            macDark: (0.184, 0.184, 0.200), // #2F2F33
+            role: .subtleFill
         )
         #endif
+    }
+
+    /// Elevated neutral dark charcoal gradient stops for WidgetKit containers.
+    static var appWidgetBackgroundStart: Color {
+        adaptive(
+            light: (0.953, 0.973, 0.992), // #F3F8FD
+            dark: (0.118, 0.118, 0.125)   // #1E1E20
+        )
+    }
+
+    static var appWidgetBackgroundEnd: Color {
+        adaptive(
+            light: (0.886, 0.941, 0.980), // #E2F0FA
+            dark: (0.086, 0.086, 0.094)   // #161618
+        )
     }
 
     /// Clear sea-emerald positive balance harmonizing with the cerulean + aqua palette.
@@ -131,7 +231,7 @@ struct AppCardModifier: ViewModifier {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(Color.appIceTint.opacity(0.85), lineWidth: 1)
+                    .strokeBorder(Color.appCardBorder, lineWidth: 1)
             )
     }
 }
@@ -139,5 +239,16 @@ struct AppCardModifier: ViewModifier {
 extension View {
     func appCard(cornerRadius: CGFloat = 20, padding: CGFloat = 16) -> some View {
         modifier(AppCardModifier(cornerRadius: cornerRadius, padding: padding))
+    }
+
+    @ViewBuilder
+    func appGroupedScrollBackground() -> some View {
+        #if os(watchOS)
+        self
+        #else
+        self
+            .scrollContentBackground(.hidden)
+            .background(Color.appCanvasBackground)
+        #endif
     }
 }

@@ -89,6 +89,10 @@ struct TodayView: View {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(tint.opacity(0.12))
         )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(tint.opacity(0.22), lineWidth: 1)
+        )
     }
 
     private func notificationConfirmationBanner(message: String) -> some View {
@@ -114,6 +118,10 @@ struct TodayView: View {
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(Color.appAccent.opacity(0.12))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Color.appAccent.opacity(0.22), lineWidth: 1)
         )
     }
 
@@ -414,7 +422,7 @@ struct TodayView: View {
                                         Text("\(diff > 0 ? "+" : "")\(diff)m")
                                             .font(.caption2.weight(.medium))
                                             .monospacedDigit()
-                                            .foregroundStyle(abs(diff) <= 5 && store.schedule.useCLTTolerance ? Color.secondary : .orange)
+                                            .foregroundStyle(abs(diff) <= 5 && store.schedule.useCLTTolerance ? Color.secondary : Color.appWarning)
                                     } else {
                                         Text("On time")
                                             .font(.caption2)
@@ -500,9 +508,9 @@ struct TodayView: View {
 
     private func buttonTint(for slot: PunchSlotInfo) -> Color {
         if slot.isClockIn {
-            return slot.index == 0 ? .appAccent : .appSecondaryAccent
+            return slot.index == 0 ? .appAccentFill : .appSecondaryAccentFill
         } else {
-            return slot.index == 1 ? .appWarning : .appDeepBlue
+            return slot.index == 1 ? .appWarningFill : .appDeepBlueFill
         }
     }
 }

@@ -99,8 +99,10 @@ struct HistoryView: View {
                                     Label("Delete", systemImage: "trash")
                                 }
                             }
+                            .listRowBackground(Color.appCardBackground)
                         }
                     }
+                    .scrollContentBackground(.hidden)
                     #if os(iOS)
                     .listStyle(.insetGrouped)
                     #else
@@ -135,6 +137,10 @@ struct HistoryView: View {
                             Capsule()
                                 .fill(Color.appAccent.opacity(0.14))
                         )
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(Color.appAccent.opacity(0.25), lineWidth: 1)
+                        )
                 }
                 .buttonStyle(.plain)
 
@@ -152,11 +158,11 @@ struct HistoryView: View {
                             .padding(.vertical, 7)
                             .background(
                                 Capsule()
-                                    .fill(isSelected ? Color.appAccent : Color.appCardBackground)
+                                    .fill(isSelected ? Color.appAccentFill : Color.appCardBackground)
                             )
                             .overlay(
                                 Capsule()
-                                    .strokeBorder(Color.primary.opacity(isSelected ? 0 : 0.08), lineWidth: 1)
+                                    .strokeBorder(isSelected ? Color.clear : Color.appCardBorder, lineWidth: 1)
                             )
                     }
                     .buttonStyle(.plain)

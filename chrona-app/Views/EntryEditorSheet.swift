@@ -262,7 +262,7 @@ struct EntryEditorSheet: View {
         HStack(spacing: 10) {
             Image(systemName: slot.symbolName)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(slot.isClockIn ? Color.appAccent : .orange)
+                .foregroundStyle(slot.isClockIn ? Color.appAccent : Color.appWarning)
                 .frame(width: 24)
 
             VStack(alignment: .leading, spacing: 1) {
@@ -307,7 +307,7 @@ struct EntryEditorSheet: View {
                 removePunch(id: punch.wrappedValue.id)
             } label: {
                 Image(systemName: "minus.circle.fill")
-                    .foregroundStyle(.red.opacity(0.85))
+                    .foregroundStyle(Color.appNegative)
             }
             .buttonStyle(.borderless)
             .help("Remove this time mark")

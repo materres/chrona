@@ -268,13 +268,9 @@ private extension ChronaWidgetEntry {
 
     var punchButtonTint: Color {
         if nextAction.isClockIn {
-            return nextAction.index == 0
-                ? Color(red: 0.114, green: 0.510, blue: 0.780) // Rich Cerulean
-                : Color(red: 0.075, green: 0.545, blue: 0.565) // Rich Aqua-Teal
+            return nextAction.index == 0 ? .appAccentFill : .appSecondaryAccentFill
         } else {
-            return nextAction.index == 1
-                ? Color(red: 0.788, green: 0.416, blue: 0.016) // Rich Amber
-                : Color(red: 0.208, green: 0.369, blue: 0.588) // Rich Deep Blue
+            return nextAction.index == 1 ? .appWarningFill : .appDeepBlueFill
         }
     }
 
@@ -540,8 +536,8 @@ struct ChronaWorkProgressWidget: Widget {
                 .containerBackground(for: .widget) {
                     LinearGradient(
                         colors: [
-                            Color.appCanvasBackground,
-                            Color.appIceTint.opacity(0.38)
+                            Color.appWidgetBackgroundStart,
+                            Color.appWidgetBackgroundEnd
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing

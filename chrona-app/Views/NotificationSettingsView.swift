@@ -93,6 +93,7 @@ struct NotificationSettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .appGroupedScrollBackground()
         .navigationTitle("Notifications")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)

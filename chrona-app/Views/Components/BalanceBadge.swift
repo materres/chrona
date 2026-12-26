@@ -105,19 +105,22 @@ struct MetricTile: View {
     let subtitle: String?
     let symbol: String
     let tint: Color
+    var isNested: Bool = true
 
     init(
         title: String,
         value: String,
         subtitle: String? = nil,
         symbol: String,
-        tint: Color = .appAccent
+        tint: Color = .appAccent,
+        isNested: Bool = true
     ) {
         self.title = title
         self.value = value
         self.subtitle = subtitle
         self.symbol = symbol
         self.tint = tint
+        self.isNested = isNested
     }
 
     var body: some View {
@@ -148,7 +151,11 @@ struct MetricTile: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.appSubtleFill)
+                .fill(isNested ? Color.appSubtleFill : Color.appCardBackground)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(isNested ? Color.clear : Color.appCardBorder, lineWidth: 1)
         )
     }
 }

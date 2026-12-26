@@ -13,6 +13,7 @@ struct WorkScheduleSettingsView: View {
             dayOverridesSection
         }
         .formStyle(.grouped)
+        .appGroupedScrollBackground()
         .navigationTitle("Work Schedule")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -129,7 +130,7 @@ struct WorkScheduleSettingsView: View {
                             .foregroundStyle(active ? Color.white : Color.secondary)
                             .background(
                                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(active ? Color.appAccent : Color.appSubtleFill)
+                                    .fill(active ? Color.appAccentFill : Color.appSubtleFill)
                             )
                     }
                     .buttonStyle(.plain)

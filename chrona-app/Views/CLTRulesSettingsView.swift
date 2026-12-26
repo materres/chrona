@@ -72,6 +72,7 @@ struct CLTRulesSettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .appGroupedScrollBackground()
         .navigationTitle("CLT Rules & Agreements")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -125,6 +126,7 @@ struct CLTReferenceView: View {
             }
         }
         .formStyle(.grouped)
+        .appGroupedScrollBackground()
         .navigationTitle("Brazilian CLT Quick Reference")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
