@@ -9,17 +9,17 @@ enum AppearanceMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .system: "System"
-        case .light: "Light"
-        case .dark: "Dark"
+        case .system: String(localized: "System")
+        case .light: String(localized: "Light")
+        case .dark: String(localized: "Dark")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .system: "Match device"
-        case .light: "Bright surface"
-        case .dark: "Dim surface"
+        case .system: String(localized: "Match device")
+        case .light: String(localized: "Bright surface")
+        case .dark: String(localized: "Dim surface")
         }
     }
 

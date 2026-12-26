@@ -16,7 +16,7 @@ struct BalanceView: View {
                 VStack(spacing: 20) {
                     Picker("Period", selection: $selectedRange) {
                         ForEach(BalanceRange.allCases) { range in
-                            Text(range.rawValue).tag(range)
+                            Text(range.localizedTitle).tag(range)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -56,7 +56,7 @@ struct BalanceView: View {
         return VStack(spacing: 14) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("BANCO DE HORAS")
+                    Text("HOURS BANK")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.secondary)
                         .tracking(0.8)
@@ -66,7 +66,7 @@ struct BalanceView: View {
                         .monospacedDigit()
                         .foregroundStyle(accent)
 
-                    Text("\(summary.daysCount) completed \(summary.daysCount == 1 ? "day" : "days") in \(selectedRange.rawValue.lowercased())")
+                    Text(completedDaysLabel(count: summary.daysCount, range: selectedRange))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -187,42 +187,42 @@ struct BalanceView: View {
 
         return LazyVGrid(columns: columns, spacing: 12) {
             MetricTile(
-                title: "Overtime 50%",
+                title: String(localized: "Overtime 50%"),
                 value: TimeFormatter.duration(summary.overtime50Minutes),
-                subtitle: "Weekdays & Saturdays",
+                subtitle: String(localized: "Weekdays & Saturdays"),
                 symbol: "plus.circle.fill",
                 tint: .appPositive
             )
 
             MetricTile(
-                title: "Overtime 100%",
+                title: String(localized: "Overtime 100%"),
                 value: TimeFormatter.duration(summary.overtime100Minutes),
-                subtitle: "Sundays & holidays",
+                subtitle: String(localized: "Sundays & holidays"),
                 symbol: "star.circle.fill",
                 tint: .appSecondaryAccent
             )
 
             MetricTile(
-                title: "Deficit / Delays",
+                title: String(localized: "Deficit / Delays"),
                 value: TimeFormatter.duration(summary.deficitMinutes),
-                subtitle: "To compensate",
+                subtitle: String(localized: "To compensate"),
                 symbol: "minus.circle.fill",
                 tint: .appNegative
             )
 
             MetricTile(
-                title: "Tolerance Days",
+                title: String(localized: "Tolerance Days"),
                 value: "\(summary.toleranceAbsorbedDays)",
-                subtitle: "Art. 58 § 1º (5/10m)",
+                subtitle: String(localized: "Art. 58 § 1º (5/10m)"),
                 symbol: "checkmark.seal.fill",
                 tint: .appAccent
             )
 
             if summary.nightClockMinutes > 0 {
                 MetricTile(
-                    title: "Night Hours (Art. 73)",
+                    title: String(localized: "Night Hours (Art. 73)"),
                     value: TimeFormatter.duration(summary.nightClockMinutes),
-                    subtitle: "+\(TimeFormatter.duration(summary.nightReducedBonusMinutes)) bonus",
+                    subtitle: String(localized: "+\(TimeFormatter.duration(summary.nightReducedBonusMinutes)) bonus"),
                     symbol: "moon.stars.fill",
                     tint: .appDeepBlue
                 )
@@ -230,9 +230,9 @@ struct BalanceView: View {
 
             if summary.suppressedBreakMinutes > 0 {
                 MetricTile(
-                    title: "Break Indemnity 50%",
+                    title: String(localized: "Break Indemnity 50%"),
                     value: TimeFormatter.duration(summary.suppressedBreakMinutes),
-                    subtitle: "Art. 71 § 4º (indenizatória)",
+                    subtitle: String(localized: "Art. 71 § 4º (indemnity)"),
                     symbol: "cup.and.saucer.fill",
                     tint: .appWarning
                 )
@@ -240,9 +240,9 @@ struct BalanceView: View {
 
             if summary.interjornadaDeficitMinutes > 0 {
                 MetricTile(
-                    title: "Interjornada Deficit",
+                    title: String(localized: "Interjornada Deficit"),
                     value: TimeFormatter.duration(summary.interjornadaDeficitMinutes),
-                    subtitle: "Art. 66 / OJ 355 (+50%)",
+                    subtitle: String(localized: "Art. 66 / OJ 355 (+50%)"),
                     symbol: "bed.double.fill",
                     tint: .appNegative
                 )
@@ -250,9 +250,9 @@ struct BalanceView: View {
 
             if summary.alertDaysCount > 0 {
                 MetricTile(
-                    title: "CLT Warnings",
+                    title: String(localized: "CLT Warnings"),
                     value: "\(summary.alertDaysCount)",
-                    subtitle: "Art. 71 / 59 / 66",
+                    subtitle: String(localized: "Art. 71 / 59 / 66"),
                     symbol: "exclamationmark.triangle.fill",
                     tint: .appWarning
                 )
@@ -317,7 +317,15 @@ struct BalanceView: View {
         return .appAccent
     }
 
-    private func legendDot(color: Color, label: String) -> some View {
+    private func completedDaysLabel(count: Int, range: BalanceRange) -> String {
+        switch range {
+        case .week: String(localized: "\(count) completed days this week")
+        case .month: String(localized: "\(count) completed days this month")
+        case .all: String(localized: "\(count) completed days total")
+        }
+    }
+
+    private func legendDot(color: Color, label: LocalizedStringKey) -> some View {
         HStack(spacing: 4) {
             Circle()
                 .fill(color)

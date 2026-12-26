@@ -267,9 +267,9 @@ nonisolated enum CLTRulesEngine {
         if !isComplete && referenceMinutes == nil && !sorted.isEmpty {
             notices.append(
                 CLTNotice(
-                    article: "Incomplete Marks",
-                    title: "Unpaired time mark",
-                    detail: "\(sorted.count) marks recorded. Add a closing mark to calculate the day's balance.",
+                    article: String(localized: "Incomplete Marks"),
+                    title: String(localized: "Unpaired time mark"),
+                    detail: String(localized: "\(sorted.count) marks recorded. Add a closing mark to calculate the day's balance."),
                     severity: .warning
                 )
             )
@@ -425,19 +425,19 @@ nonisolated enum CLTRulesEngine {
                 let isCollectiveReduced = schedule.allowCollectiveReducedBreak
                     && workedMinutes > CLTRuleConstants.standardShiftBreakThresholdMinutes
                 let article = isCollectiveReduced ? "Art. 71 § 4º / 611-A, III CLT" : "Art. 71 § 4º CLT"
-                let splitDetail: String
+                let detailText: String
                 if !schedule.allowSplitBreak && breakDurations.count > 1 {
-                    splitDetail = " (longest continuous: \(TimeFormatter.duration(longestContinuousMinutes)), total: \(TimeFormatter.duration(totalMinutes)))"
+                    detailText = String(localized: "Worked \(TimeFormatter.duration(workedMinutes)) with \(TimeFormatter.duration(effectiveMinutes)) effective break (longest continuous: \(TimeFormatter.duration(longestContinuousMinutes)), total: \(TimeFormatter.duration(totalMinutes))); minimum is \(TimeFormatter.duration(requiredMin)). \(TimeFormatter.duration(suppressedMinutes)) owed at +50% (indemnity, Reforma Trabalhista).")
                 } else if schedule.allowSplitBreak && breakDurations.count > 1 {
-                    splitDetail = " (combined across \(breakDurations.count) pauses)"
+                    detailText = String(localized: "Worked \(TimeFormatter.duration(workedMinutes)) with \(TimeFormatter.duration(effectiveMinutes)) effective break (combined across \(breakDurations.count) pauses); minimum is \(TimeFormatter.duration(requiredMin)). \(TimeFormatter.duration(suppressedMinutes)) owed at +50% (indemnity, Reforma Trabalhista).")
                 } else {
-                    splitDetail = ""
+                    detailText = String(localized: "Worked \(TimeFormatter.duration(workedMinutes)) with \(TimeFormatter.duration(effectiveMinutes)) effective break; minimum is \(TimeFormatter.duration(requiredMin)). \(TimeFormatter.duration(suppressedMinutes)) owed at +50% (indemnity, Reforma Trabalhista).")
                 }
                 notices.append(
                     CLTNotice(
                         article: article,
-                        title: "Suppressed break time (\(TimeFormatter.duration(suppressedMinutes)))",
-                        detail: "Worked \(TimeFormatter.duration(workedMinutes)) with \(TimeFormatter.duration(effectiveMinutes)) effective break\(splitDetail); minimum is \(TimeFormatter.duration(requiredMin)). \(TimeFormatter.duration(suppressedMinutes)) owed at +50% (natureza indenizatória, Reforma Trabalhista).",
+                        title: String(localized: "Suppressed break time (\(TimeFormatter.duration(suppressedMinutes)))"),
+                        detail: detailText,
                         severity: .warning
                     )
                 )
@@ -448,8 +448,8 @@ nonisolated enum CLTRulesEngine {
                 notices.append(
                     CLTNotice(
                         article: "Art. 71 CLT",
-                        title: "Break exceeded 2 hours",
-                        detail: "Total break of \(TimeFormatter.duration(totalMinutes)) exceeds the standard 2h ceiling by \(TimeFormatter.duration(exceededMaxMinutes)) without a configured written/collective agreement.",
+                        title: String(localized: "Break exceeded 2 hours"),
+                        detail: String(localized: "Total break of \(TimeFormatter.duration(totalMinutes)) exceeds the standard 2h ceiling by \(TimeFormatter.duration(exceededMaxMinutes)) without a configured written/collective agreement."),
                         severity: .info
                     )
                 )
@@ -459,8 +459,8 @@ nonisolated enum CLTRulesEngine {
                 notices.append(
                     CLTNotice(
                         article: "Art. 74 § 2º CLT",
-                        title: "Pre-assigned break applied",
-                        detail: "Scheduled \(TimeFormatter.duration(totalMinutes)) break (pré-assinalação) was deducted automatically from the 2-mark shift.",
+                        title: String(localized: "Pre-assigned break applied"),
+                        detail: String(localized: "Scheduled \(TimeFormatter.duration(totalMinutes)) break was deducted automatically from the 2-mark shift."),
                         severity: .info
                     )
                 )
@@ -519,8 +519,8 @@ nonisolated enum CLTRulesEngine {
                         true,
                         CLTNotice(
                             article: "Art. 58 § 1º CLT",
-                            title: "Within tolerance window",
-                            detail: "Punch variation (\(TimeFormatter.duration(abs(rawDelta)))) stays within 5 min/punch and 10 min/day (Súmula 366 TST).",
+                            title: String(localized: "Within tolerance window"),
+                            detail: String(localized: "Punch variation (\(TimeFormatter.duration(abs(rawDelta)))) stays within 5 min/punch and 10 min/day (Súmula 366 TST)."),
                             severity: .info
                         )
                     )
@@ -537,8 +537,8 @@ nonisolated enum CLTRulesEngine {
                         true,
                         CLTNotice(
                             article: "Art. 58 § 1º CLT",
-                            title: "Within tolerance window",
-                            detail: "Punch variation (\(TimeFormatter.duration(abs(rawDelta)))) stays within 5 min/punch and 10 min/day (Súmula 366 TST).",
+                            title: String(localized: "Within tolerance window"),
+                            detail: String(localized: "Punch variation (\(TimeFormatter.duration(abs(rawDelta)))) stays within 5 min/punch and 10 min/day (Súmula 366 TST)."),
                             severity: .info
                         )
                     )
@@ -555,8 +555,8 @@ nonisolated enum CLTRulesEngine {
                         true,
                         CLTNotice(
                             article: "Art. 58 § 1º CLT",
-                            title: "Within tolerance window",
-                            detail: "Variation (\(TimeFormatter.duration(abs(rawDelta)))) stays within 5 min on entry/exit and 10 min/day (Súmula 366 TST).",
+                            title: String(localized: "Within tolerance window"),
+                            detail: String(localized: "Variation (\(TimeFormatter.duration(abs(rawDelta)))) stays within 5 min on entry/exit and 10 min/day (Súmula 366 TST)."),
                             severity: .info
                         )
                     )
@@ -573,8 +573,8 @@ nonisolated enum CLTRulesEngine {
                         true,
                         CLTNotice(
                             article: "Art. 58 § 1º CLT",
-                            title: "Within tolerance window",
-                            detail: "Punch variation (\(TimeFormatter.duration(abs(rawDelta)))) stays within 5 min/punch and 10 min/day (Súmula 366 TST).",
+                            title: String(localized: "Within tolerance window"),
+                            detail: String(localized: "Punch variation (\(TimeFormatter.duration(abs(rawDelta)))) stays within 5 min/punch and 10 min/day (Súmula 366 TST)."),
                             severity: .info
                         )
                     )
@@ -589,8 +589,8 @@ nonisolated enum CLTRulesEngine {
                 true,
                 CLTNotice(
                     article: "Art. 58 § 1º CLT",
-                    title: "Within 10 min daily tolerance",
-                    detail: "Variation of \(TimeFormatter.duration(abs(rawDelta))) is disregarded by CLT rules.",
+                    title: String(localized: "Within 10 min daily tolerance"),
+                    detail: String(localized: "Variation of \(TimeFormatter.duration(abs(rawDelta))) is disregarded by CLT rules."),
                     severity: .info
                 )
             )
@@ -613,8 +613,8 @@ nonisolated enum CLTRulesEngine {
             notices.append(
                 CLTNotice(
                     article: "Art. 59 CLT",
-                    title: "Overtime exceeded 2h limit",
-                    detail: "Daily overtime of \(TimeFormatter.duration(overtimeMinutes)) surpasses the standard 2h CLT cap.",
+                    title: String(localized: "Overtime exceeded 2h limit"),
+                    detail: String(localized: "Daily overtime of \(TimeFormatter.duration(overtimeMinutes)) surpasses the standard 2h CLT cap."),
                     severity: .critical
                 )
             )
@@ -624,8 +624,8 @@ nonisolated enum CLTRulesEngine {
             notices.append(
                 CLTNotice(
                     article: "Art. 59 § 2º CLT",
-                    title: "Daily shift exceeded 10h ceiling",
-                    detail: "Total worked time of \(TimeFormatter.duration(workedMinutes)) exceeds the maximum 10h daily limit (even under Banco de Horas).",
+                    title: String(localized: "Daily shift exceeded 10h ceiling"),
+                    detail: String(localized: "Total worked time of \(TimeFormatter.duration(workedMinutes)) exceeds the maximum 10h daily limit (even under Hours Bank)."),
                     severity: .warning
                 )
             )
@@ -661,8 +661,8 @@ nonisolated enum CLTRulesEngine {
         let deficit = CLTRuleConstants.minInterjornadaMinutes - restMinutes
         let notice = CLTNotice(
             article: "Art. 66 CLT / OJ 355 TST",
-            title: "Rest below 11 hours",
-            detail: "Only \(TimeFormatter.duration(restMinutes)) elapsed between previous clock-out (\(TimeFormatter.clock(prevOut))) and clock-in (\(TimeFormatter.clock(currIn))). \(TimeFormatter.duration(deficit)) suppressed rest owed at +50%.",
+            title: String(localized: "Rest below 11 hours"),
+            detail: String(localized: "Only \(TimeFormatter.duration(restMinutes)) elapsed between previous clock-out (\(TimeFormatter.clock(prevOut))) and clock-in (\(TimeFormatter.clock(currIn))). \(TimeFormatter.duration(deficit)) suppressed rest owed at +50%."),
             severity: .critical
         )
         return (deficit, notice)
@@ -699,9 +699,9 @@ nonisolated enum CLTRulesEngine {
         let article = extendedMinutes > 0 ? "Art. 73 CLT / Súmula 60, II TST" : "Art. 73 CLT"
         let detail: String
         if extendedMinutes > 0 {
-            detail = "\(TimeFormatter.duration(clockMinutes)) between 22:00–05:00 + \(TimeFormatter.duration(extendedMinutes)) post-05:00 extension (+\(TimeFormatter.duration(reducedBonusMinutes)) reduced-hour credit)."
+            detail = String(localized: "\(TimeFormatter.duration(clockMinutes)) between 22:00–05:00 + \(TimeFormatter.duration(extendedMinutes)) post-05:00 extension (+\(TimeFormatter.duration(reducedBonusMinutes)) reduced-hour credit).")
         } else {
-            detail = "\(TimeFormatter.duration(clockMinutes)) between 22:00–05:00 (+\(TimeFormatter.duration(reducedBonusMinutes)) reduced-hour credit)."
+            detail = String(localized: "\(TimeFormatter.duration(clockMinutes)) between 22:00–05:00 (+\(TimeFormatter.duration(reducedBonusMinutes)) reduced-hour credit).")
         }
 
         return (
@@ -710,7 +710,7 @@ nonisolated enum CLTRulesEngine {
             reducedBonusMinutes,
             CLTNotice(
                 article: article,
-                title: "Night shift hours detected",
+                title: String(localized: "Night shift hours detected"),
                 detail: detail,
                 severity: .info
             )

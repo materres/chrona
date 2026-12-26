@@ -8,11 +8,14 @@
     "development": "en",
     "supported": [
       "Base",
+      "en",
+      "pt-BR",
     ],
   },
   "files": [
     { "kind": "folder", "path": "chrona-app", "target-membership": [ "chrona-app" ] },
     { "kind": "folder", "path": "Shared", "target-membership": [ "ChronaWidgetExtension", "chrona-app" ] },
+    { "kind": "folder", "path": "Localization", "target-membership": [ "ChronaWatch Watch App", "ChronaWidgetExtension", "chrona-app" ] },
     {
       "kind": "folder",
       "path": "ChronaWidgetExtension",

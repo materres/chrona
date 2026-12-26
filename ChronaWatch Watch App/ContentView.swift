@@ -108,6 +108,7 @@ struct ContentView: View {
                         Text(next.title)
                             .font(.subheadline.weight(.semibold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 3)
@@ -136,7 +137,7 @@ struct ContentView: View {
         List {
             Section {
                 HStack {
-                    Text("Banco de Horas")
+                    Text("Hours Bank")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -196,7 +197,7 @@ struct ContentView: View {
                     store.requestSync()
                 } label: {
                     Label(
-                        store.pendingSyncCount > 0 ? "Sync (\(store.pendingSyncCount) queued)" : "Sync iPhone",
+                        store.pendingSyncCount > 0 ? String(localized: "Sync (\(store.pendingSyncCount) queued)") : String(localized: "Sync iPhone"),
                         systemImage: "arrow.triangle.2.circlepath"
                     )
                 }
@@ -206,12 +207,12 @@ struct ContentView: View {
 
     private var statusBadge: (label: String, color: Color) {
         if store.isClockedIn {
-            return ("Working", WatchPalette.aquaTeal)
+            return (String(localized: "Working"), WatchPalette.aquaTeal)
         }
         if store.isPaused {
-            return ("Paused", WatchPalette.warning)
+            return (String(localized: "Paused"), WatchPalette.warning)
         }
-        return ("Ready", .secondary)
+        return (String(localized: "Ready"), .secondary)
     }
 
     private func buttonTint(for slot: WatchSlotInfo) -> Color {

@@ -377,8 +377,8 @@ struct TimeOffCalendarView: View {
 
     private func accessibilityLabel(for date: Date, kind: TimeOffKind?, isToday: Bool) -> String {
         var parts = [date.formatted(.dateTime.weekday(.wide).month(.wide).day())]
-        if isToday { parts.append("today") }
-        if let kind { parts.append("\(kind.title), notifications silenced") }
+        if isToday { parts.append(String(localized: "today")) }
+        if let kind { parts.append(String(localized: "\(kind.title), notifications silenced")) }
         return parts.joined(separator: ", ")
     }
 }
@@ -427,7 +427,7 @@ struct TimeOffPeriodSheet: View {
                 Section("Type") {
                     Picker("Period Type", selection: $kind) {
                         ForEach(TimeOffKind.allCases) { item in
-                            Label("\(item.title) (\(item.portugueseLabel))", systemImage: item.symbolName)
+                            Label(item.title, systemImage: item.symbolName)
                                 .tag(item)
                         }
                     }
@@ -478,7 +478,9 @@ struct TimeOffPeriodSheet: View {
                         Image(systemName: "bell.slash.fill")
                             .foregroundStyle(kind == .vacation ? Color.appSecondaryAccent : Color.appDeepBlue)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(totalDays) calendar \(totalDays == 1 ? "day" : "days") • \(workDays) working \(workDays == 1 ? "day" : "days")")
+                            let calText = String(localized: "\(totalDays) calendar days")
+                            let workText = String(localized: "\(workDays) working days")
+                            Text("\(calText) • \(workText)")
                                 .font(.subheadline.weight(.semibold))
                                 .monospacedDigit()
                             Text("All schedule and progress notifications are silenced during this period.")

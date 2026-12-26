@@ -1,5 +1,8 @@
 import SwiftUI
 import UserNotifications
+#if os(iOS)
+import UIKit
+#endif
 
 struct ScheduleSettingsView: View {
     let store: TimeTrackerStore
@@ -10,15 +13,12 @@ struct ScheduleSettingsView: View {
     @State private var testNotificationFeedback: String?
     @State private var notifications = NotificationManager.shared
 
-    private let weekdayOrder: [(id: Int, short: String, full: String)] = [
-        (2, "Mon", "Monday"),
-        (3, "Tue", "Tuesday"),
-        (4, "Wed", "Wednesday"),
-        (5, "Thu", "Thursday"),
-        (6, "Fri", "Friday"),
-        (7, "Sat", "Saturday"),
-        (1, "Sun", "Sunday")
-    ]
+    private let weekdayIDs = [2, 3, 4, 5, 6, 7, 1]
+
+    private var activeLanguageName: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        return Locale.current.localizedString(forIdentifier: code)?.localizedCapitalized ?? String(localized: "System")
+    }
 
     var body: some View {
         NavigationStack {
@@ -89,10 +89,42 @@ struct ScheduleSettingsView: View {
                 }
             }
             .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
+
+            #if os(iOS)
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            } label: {
+                LabeledContent {
+                    HStack(spacing: 4) {
+                        Text(activeLanguageName)
+                            .foregroundStyle(.secondary)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                } label: {
+                    Label("App Language", systemImage: "globe")
+                }
+            }
+            .foregroundStyle(.primary)
+            #else
+            LabeledContent {
+                Text(activeLanguageName)
+                    .foregroundStyle(.secondary)
+            } label: {
+                Label("App Language", systemImage: "globe")
+            }
+            #endif
         } header: {
-            Text("Appearance (Light / Dark)")
+            Text("Appearance")
         } footer: {
-            Text("Switch between Light, Dark, or System appearance.")
+            #if os(iOS)
+            Text("Switch between Light, Dark, or System appearance. Journey follows your device language by default; tap App Language to change it in iOS Settings.")
+            #else
+            Text("Switch between Light, Dark, or System appearance. Journey follows your macOS language (System Settings → General → Language & Region).")
+            #endif
         }
     }
 
@@ -149,8 +181,8 @@ struct ScheduleSettingsView: View {
                 Task {
                     let sent = await notifications.sendTestNotification(delaySeconds: 5)
                     testNotificationFeedback = sent
-                        ? "Test alert scheduled in 5s. Background or pull down to tap \"Add Time Mark\"."
-                        : "Permission required to send notifications."
+                        ? String(localized: "Test alert scheduled in 5s. Background or pull down to tap \"Add Time Mark\".")
+                        : String(localized: "Permission required to send notifications.")
                 }
             } label: {
                 Label("Send Test Notification (5s)", systemImage: "bell.badge.fill")
@@ -162,7 +194,7 @@ struct ScheduleSettingsView: View {
                     .foregroundStyle(Color.appAccent)
             }
         } header: {
-            Text("Notifications (Alertas de Ponto)")
+            Text("Notifications")
         } footer: {
             Text("Schedule alerts repeat on your active working days. Goal alerts dynamically trigger once your recorded break or worked time reaches your daily target. Expand or hold any alert to tap \"Add Time Mark\" without opening the app.")
         }
@@ -269,10 +301,10 @@ struct ScheduleSettingsView: View {
 
     private var scheduleTimesSection: some View {
         Section {
-            DatePicker("Start Time (Entrada)", selection: scheduleBinding(\.startMinutes), displayedComponents: .hourAndMinute)
-            DatePicker("Break Start (Início Intervalo)", selection: scheduleBinding(\.breakStartMinutes), displayedComponents: .hourAndMinute)
-            DatePicker("Break End (Fim Intervalo)", selection: scheduleBinding(\.breakEndMinutes), displayedComponents: .hourAndMinute)
-            DatePicker("End Time (Saída)", selection: scheduleBinding(\.endMinutes), displayedComponents: .hourAndMinute)
+            DatePicker("Start Time", selection: scheduleBinding(\.startMinutes), displayedComponents: .hourAndMinute)
+            DatePicker("Break Start", selection: scheduleBinding(\.breakStartMinutes), displayedComponents: .hourAndMinute)
+            DatePicker("Break End", selection: scheduleBinding(\.breakEndMinutes), displayedComponents: .hourAndMinute)
+            DatePicker("End Time", selection: scheduleBinding(\.endMinutes), displayedComponents: .hourAndMinute)
 
             LabeledContent("Break Duration", value: TimeFormatter.duration(store.schedule.breakDurationMinutes))
                 .monospacedDigit()
@@ -307,22 +339,26 @@ struct ScheduleSettingsView: View {
     }
 
     private var workingDaysSection: some View {
-        Section("Working Days") {
+        let shortSymbols = Calendar.current.shortStandaloneWeekdaySymbols
+        let fullSymbols = Calendar.current.standaloneWeekdaySymbols
+        return Section("Working Days") {
             HStack(spacing: 8) {
-                ForEach(weekdayOrder, id: \.id) { day in
-                    let active = store.schedule.workingWeekdays.contains(day.id)
+                ForEach(weekdayIDs, id: \.self) { dayID in
+                    let active = store.schedule.workingWeekdays.contains(dayID)
+                    let shortLabel = shortSymbols[dayID - 1]
+                    let fullLabel = fullSymbols[dayID - 1]
                     Button {
                         withAnimation(.snappy(duration: 0.2)) {
                             var updated = store.schedule.workingWeekdays
                             if active {
-                                updated.remove(day.id)
+                                updated.remove(dayID)
                             } else {
-                                updated.insert(day.id)
+                                updated.insert(dayID)
                             }
                             store.schedule.workingWeekdays = updated
                         }
                     } label: {
-                        Text(day.short)
+                        Text(shortLabel)
                             .font(.caption.weight(.semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
@@ -333,7 +369,7 @@ struct ScheduleSettingsView: View {
                             )
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(day.full) \(active ? "active" : "inactive")")
+                    .accessibilityLabel(active ? String(localized: "\(fullLabel) active") : String(localized: "\(fullLabel) inactive"))
                 }
             }
             .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
@@ -390,7 +426,7 @@ struct ScheduleSettingsView: View {
             Toggle(isOn: boolBinding(\.usePreAssignedBreak)) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Pre-Assigned Break (Art. 74 § 2º)")
-                    Text("Automatically deduct scheduled break (pré-assinalação) on 2-mark days spanning the break window.")
+                    Text("Automatically deduct scheduled break on 2-mark days spanning the break window.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -404,35 +440,35 @@ struct ScheduleSettingsView: View {
         Section("Brazilian CLT Quick Reference") {
             referenceRow(
                 article: "Art. 58 § 1º CLT / Súmula 366",
-                detail: "Standard max: 8h/day, 44h/week. Tolerance: 5m/punch and 10m/day total."
+                detail: String(localized: "Standard max: 8h/day, 44h/week. Tolerance: 5m/punch and 10m/day total.")
             )
             referenceRow(
                 article: "Art. 59 CLT",
-                detail: "Overtime capped at 2h/day (+50% min) and 10h daily ceiling. Banco de horas: 6m individual, 12m ACT/CCT."
+                detail: String(localized: "Overtime capped at 2h/day (+50% min) and 10h daily ceiling. Hours Bank: 6m individual, 12m ACT/CCT.")
             )
             referenceRow(
                 article: "Art. 66 CLT / OJ 355 TST",
-                detail: "Interjornada: min 11h consecutive rest between shifts; suppressed rest owed at +50%."
+                detail: String(localized: "Interjornada: min 11h consecutive rest between shifts; suppressed rest owed at +50%.")
             )
             referenceRow(
                 article: "Art. 67 CLT / CF Art. 7º XV",
-                detail: "Mandatory 24h consecutive weekly paid rest (DSR), preferentially on Sundays."
+                detail: String(localized: "Mandatory 24h consecutive weekly paid rest (DSR), preferentially on Sundays.")
             )
             referenceRow(
                 article: "Art. 70 CLT",
-                detail: "Sundays and national holidays overtime counts at 100%."
+                detail: String(localized: "Sundays and national holidays overtime counts at 100%.")
             )
             referenceRow(
                 article: "Art. 71 / § 4º & Art. 611-A, III",
-                detail: "Intrajornada: ≥1h (>6h), ≥15m (4h–6h), max 2h. Partial suppression indemnifies only missing time at +50% (natureza indenizatória, Lei 13.467/2017 & TST Tema 23). ACT/CCT may reduce to 30m or split pauses (STF Tema 1046)."
+                detail: String(localized: "Intrajornada: ≥1h (>6h), ≥15m (4h–6h), max 2h. Partial suppression indemnifies only missing time at +50% (indemnity, Lei 13.467/2017 & TST Tema 23). ACT/CCT may reduce to 30m or split pauses (STF Tema 1046).")
             )
             referenceRow(
                 article: "Art. 73 CLT / Súmula 60, II TST",
-                detail: "Urban night work (22:00–05:00): 52m30s equals 1 paid hour (+20% min), extending past 05:00 after 4h+ night shift."
+                detail: String(localized: "Urban night work (22:00–05:00): 52m30s equals 1 paid hour (+20% min), extending past 05:00 after 4h+ night shift.")
             )
             referenceRow(
                 article: "Art. 74 § 2º CLT",
-                detail: "Allows pre-assigning (pré-assinalação) the break window when employees only punch entry and exit."
+                detail: String(localized: "Allows pre-assigning the break window when employees only punch entry and exit.")
             )
         }
     }

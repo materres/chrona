@@ -67,7 +67,7 @@ struct TodayView: View {
         let period = store.timeOffPeriod(on: store.todayKey)
         let title = period?.kind.title ?? entry.status.title
         let tint: Color = (period?.kind == .vacation || entry.status == .vacation) ? .appSecondaryAccent : .appDeepBlue
-        let subtitle = period.map { "\($0.formattedRange()) • Notifications silenced" } ?? "Notifications silenced today"
+        let subtitle = period.map { String(localized: "\($0.formattedRange()) • Notifications silenced") } ?? String(localized: "Notifications silenced today")
 
         return HStack(spacing: 12) {
             Image(systemName: "bell.slash.fill")
@@ -152,8 +152,8 @@ struct TodayView: View {
 
                     Text(
                         eval.expectedMinutes > 0
-                            ? "of \(TimeFormatter.duration(eval.expectedMinutes)) scheduled • \(entry.punches.count) marks"
-                            : "Day off / non-working day"
+                            ? String(localized: "of \(TimeFormatter.duration(eval.expectedMinutes)) scheduled • \(entry.punches.count) marks")
+                            : String(localized: "Day off / non-working day")
                     )
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -167,7 +167,7 @@ struct TodayView: View {
                     secondaryTint: progress >= 1 ? .appPositive : (entry.isClockedInNow ? .appSecondaryAccent : nil),
                     lineWidth: 12,
                     centerLabel: "\(Int((min(progress, 9.99) * 100).rounded()))%",
-                    centerSublabel: progress >= 1 ? "Goal met" : "Progress"
+                    centerSublabel: progress >= 1 ? String(localized: "Goal met") : String(localized: "Progress")
                 )
                 .frame(width: 112, height: 112)
             }
@@ -176,31 +176,33 @@ struct TodayView: View {
 
             HStack(spacing: 12) {
                 MetricTile(
-                    title: eval.breakCount > 1 ? "Breaks (\(eval.breakCount))" : "Break",
+                    title: eval.breakCount > 1 ? String(localized: "Breaks (\(eval.breakCount))") : String(localized: "Break"),
                     value: TimeFormatter.duration(eval.breakMinutes),
                     subtitle: eval.usedPreAssignedBreak
-                        ? "Pre-assigned (Art. 74)"
+                        ? String(localized: "Pre-assigned (Art. 74)")
                         : (eval.suppressedBreakMinutes > 0
-                            ? "Suppressed \(TimeFormatter.duration(eval.suppressedBreakMinutes))"
+                            ? String(localized: "Suppressed \(TimeFormatter.duration(eval.suppressedBreakMinutes))")
                             : (store.schedule.window(for: Date()).map {
-                                "Goal: \(TimeFormatter.duration($0.breakMinutes))"
-                            } ?? "No minimum")),
+                                String(localized: "Goal: \(TimeFormatter.duration($0.breakMinutes))")
+                            } ?? String(localized: "No minimum"))),
                     symbol: "cup.and.saucer.fill",
                     tint: .appWarning
                 )
 
                 MetricTile(
-                    title: entry.isClockedInNow ? "Expected Out" : (entry.isComplete && !entry.punches.isEmpty ? "Today Balance" : "Remaining"),
+                    title: entry.isClockedInNow
+                        ? String(localized: "Expected Out")
+                        : (entry.isComplete && !entry.punches.isEmpty ? String(localized: "Today Balance") : String(localized: "Remaining")),
                     value: entry.isClockedInNow
                         ? (eval.expectedClockOutMinutes.map { TimeFormatter.clock($0) } ?? "--:--")
                         : (entry.isComplete && !entry.punches.isEmpty
                             ? TimeFormatter.signedDuration(eval.balanceMinutes)
                             : TimeFormatter.duration(remaining)),
                     subtitle: entry.isClockedInNow
-                        ? (remaining > 0 ? "\(TimeFormatter.duration(remaining)) left" : "Target reached")
+                        ? (remaining > 0 ? String(localized: "\(TimeFormatter.duration(remaining)) left") : String(localized: "Target reached"))
                         : (entry.isComplete && !entry.punches.isEmpty
-                            ? (eval.toleranceApplied ? "Art. 58 tolerance" : "Net delta")
-                            : "Scheduled today"),
+                            ? (eval.toleranceApplied ? String(localized: "Art. 58 tolerance") : String(localized: "Net delta"))
+                            : String(localized: "Scheduled today")),
                     symbol: entry.isClockedInNow ? "clock.badge.checkmark.fill" : "scale.3d",
                     tint: entry.isClockedInNow
                         ? .appAccent
@@ -230,7 +232,7 @@ struct TodayView: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(next.title)
                                 .font(.headline)
-                            Text(next.portugueseHint)
+                            Text(next.subtitle)
                                 .font(.caption2)
                                 .opacity(0.85)
                         }
@@ -287,7 +289,7 @@ struct TodayView: View {
                     Text("Hours Bank")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
-                    Text("Banco de Horas • \(summary.daysCount) days")
+                    Text("\(summary.daysCount) completed days")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -315,7 +317,7 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Today's Time Marks")
                         .font(.headline)
-                    Text(sorted.isEmpty ? "No marks recorded yet" : "\(sorted.count) recorded • Supports 6, 8+ marks")
+                    Text(sorted.isEmpty ? String(localized: "No marks recorded yet") : String(localized: "\(sorted.count) recorded • Supports 6, 8+ marks"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -328,10 +330,10 @@ struct TodayView: View {
 
             if sorted.isEmpty {
                 let defaultSlots: [(String, String, Int?, String)] = [
-                    ("Clock In", "Entrada", window?.startMinutes, "sunrise.fill"),
-                    ("Break Start", "Início Intervalo", window?.breakStartMinutes, "cup.and.saucer.fill"),
-                    ("Break End", "Fim Intervalo", window?.breakEndMinutes, "arrow.uturn.forward.circle.fill"),
-                    ("Clock Out", "Saída", window?.endMinutes, "sunset.fill")
+                    (String(localized: "Clock In"), String(localized: "Start shift"), window?.startMinutes, "sunrise.fill"),
+                    (String(localized: "Break Start"), String(localized: "Pause shift"), window?.breakStartMinutes, "cup.and.saucer.fill"),
+                    (String(localized: "Break End"), String(localized: "Return from break"), window?.breakEndMinutes, "arrow.uturn.forward.circle.fill"),
+                    (String(localized: "Clock Out"), String(localized: "Finish shift"), window?.endMinutes, "sunset.fill")
                 ]
 
                 VStack(spacing: 10) {
@@ -346,14 +348,14 @@ struct TodayView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.0)
                                     .font(.subheadline.weight(.medium))
-                                Text(item.2.map { "Scheduled \(TimeFormatter.clock($0)) • \(item.1)" } ?? item.1)
+                                Text(item.2.map { String(localized: "Scheduled \(TimeFormatter.clock($0)) • \(item.1)") } ?? item.1)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
 
                             Spacer()
 
-                            Text("--:--")
+                            Text(verbatim: "--:--")
                                 .font(.subheadline.weight(.medium))
                                 .monospacedDigit()
                                 .foregroundStyle(.tertiary)
@@ -393,7 +395,7 @@ struct TodayView: View {
                                 Text(slot.title)
                                     .font(.subheadline.weight(.medium))
                                     .foregroundStyle(.primary)
-                                Text(scheduled.map { "Scheduled \(TimeFormatter.clock($0)) • \(slot.portugueseHint)" } ?? slot.portugueseHint)
+                                Text(scheduled.map { String(localized: "Scheduled \(TimeFormatter.clock($0)) • \(slot.subtitle)") } ?? slot.subtitle)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -487,13 +489,13 @@ struct TodayView: View {
             return (entry.status.title, .appDeepBlue)
         }
         if entry.isClockedInNow {
-            return ("Working", .appAccent)
+            return (String(localized: "Working"), .appAccent)
         }
         if entry.isOnBreakNow {
             let count = entry.punches.count
-            return (count >= 4 ? "Paused (\(count) marks)" : "On Break", .appWarning)
+            return (count >= 4 ? String(localized: "Paused (\(count) marks)") : String(localized: "On Break"), .appWarning)
         }
-        return ("Not Started", .secondary)
+        return (String(localized: "Not Started"), .secondary)
     }
 
     private func buttonTint(for slot: PunchSlotInfo) -> Color {

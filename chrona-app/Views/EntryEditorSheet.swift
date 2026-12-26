@@ -85,7 +85,7 @@ struct EntryEditorSheet: View {
 
                     Picker("Status", selection: $status) {
                         ForEach(DayStatus.allCases) { item in
-                            Label("\(item.title) (\(item.portugueseLabel))", systemImage: item.symbolName)
+                            Label(item.title, systemImage: item.symbolName)
                                 .tag(item)
                         }
                     }
@@ -122,7 +122,7 @@ struct EntryEditorSheet: View {
                             addPunch()
                         } label: {
                             let next = PunchSlotInfo.nextAction(afterCount: punches.count)
-                            Label("Add Time Mark (\(next.title))", systemImage: "plus.circle.fill")
+                            Label(String(localized: "Add Time Mark (\(next.title))"), systemImage: "plus.circle.fill")
                         }
 
                         Button {
@@ -138,16 +138,16 @@ struct EntryEditorSheet: View {
                         }
                     } header: {
                         HStack {
-                            Text("Time Marks (Ponto)")
+                            Text("Time Marks")
                             Spacer()
                             if !punches.isEmpty {
-                                Text("\(punches.count) \(punches.count == 1 ? "mark" : "marks")")
+                                Text("\(punches.count) marks")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(Color.appAccent)
                             }
                         }
                     } footer: {
-                        Text("Supports 2, 4, 6, 8, or more marks. Marks alternate chronologically between In (Entrada) and Out (Saída). Swipe any mark to remove it.")
+                        Text("Supports 2, 4, 6, 8, or more marks. Marks alternate chronologically between In and Out. Swipe any mark to remove it.")
                     }
                 }
 
@@ -155,7 +155,7 @@ struct EntryEditorSheet: View {
                     let eval = previewEvaluation
                     LabeledContent("Worked", value: TimeFormatter.duration(eval.workedMinutes))
                         .monospacedDigit()
-                    LabeledContent("Breaks (\(eval.breakCount))", value: TimeFormatter.duration(eval.breakMinutes))
+                    LabeledContent(String(localized: "Breaks (\(eval.breakCount))"), value: TimeFormatter.duration(eval.breakMinutes))
                         .monospacedDigit()
                     if eval.breakCount > 1 {
                         LabeledContent("Longest Break", value: TimeFormatter.duration(eval.longestBreakMinutes))
@@ -269,7 +269,7 @@ struct EntryEditorSheet: View {
                 Text(slot.title)
                     .font(.subheadline.weight(.medium))
                 HStack(spacing: 6) {
-                    Text(slot.portugueseHint)
+                    Text(slot.subtitle)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                     if punch.wrappedValue.nextDay {

@@ -66,21 +66,21 @@ nonisolated struct ChronaWidgetEntry: TimelineEntry, Sendable {
                 return (.dayOff, workEntry.status.title)
             }
             if eval.expectedMinutes == 0 && markCount == 0 {
-                return (.dayOff, "Day Off")
+                return (.dayOff, String(localized: "Day Off"))
             }
             if isClockedIn {
                 if eval.expectedMinutes > 0 && eval.workedMinutes >= eval.expectedMinutes {
-                    return (.completed, "Goal Met")
+                    return (.completed, String(localized: "Goal Met"))
                 }
-                return (.working, "Working")
+                return (.working, String(localized: "Working"))
             }
             if workEntry.isOnBreakNow {
                 if eval.expectedMinutes > 0 && eval.workedMinutes >= eval.expectedMinutes {
-                    return (.completed, "Goal Met")
+                    return (.completed, String(localized: "Goal Met"))
                 }
-                return (.onBreak, markCount >= 4 ? "Paused" : "On Break")
+                return (.onBreak, markCount >= 4 ? String(localized: "Paused") : String(localized: "On Break"))
             }
-            return (.notStarted, "Not Started")
+            return (.notStarted, String(localized: "Not Started"))
         }()
 
         return ChronaWidgetEntry(
@@ -104,7 +104,7 @@ nonisolated struct ChronaWidgetEntry: TimelineEntry, Sendable {
     static func sample(date: Date = Date()) -> ChronaWidgetEntry {
         ChronaWidgetEntry(
             date: date,
-            statusLabel: "Working",
+            statusLabel: String(localized: "Working"),
             statusKind: .working,
             workedMinutes: 308,
             expectedMinutes: 480,
@@ -263,7 +263,7 @@ private extension ChronaWidgetEntry {
     }
 
     var targetLabel: String {
-        expectedMinutes > 0 ? "of \(TimeFormatter.duration(expectedMinutes))" : "Day off"
+        expectedMinutes > 0 ? String(localized: "of \(TimeFormatter.duration(expectedMinutes))") : String(localized: "Day off")
     }
 
     var punchButtonTint: Color {
@@ -280,10 +280,10 @@ private extension ChronaWidgetEntry {
 
     var compactPunchTitle: String {
         switch nextAction.index {
-        case 0: return "Clock In"
-        case 1: return "Break / Out"
-        case 2: return "Resume Work"
-        case 3: return "Clock Out"
+        case 0: return String(localized: "Clock In")
+        case 1: return String(localized: "Break / Out")
+        case 2: return String(localized: "Resume Work")
+        case 3: return String(localized: "Clock Out")
         default: return nextAction.title
         }
     }
@@ -349,23 +349,23 @@ private struct SmallWorkProgressView: View {
     private var footerText: String {
         if entry.isClockedIn, let expectedOut = entry.expectedClockOutMinutes {
             if entry.remainingMinutes == 0 && entry.expectedMinutes > 0 {
-                return "Goal reached • \(entry.markCount) marks"
+                return String(localized: "Goal reached • \(entry.markCount) marks")
             }
-            return "Out ~\(TimeFormatter.clock(expectedOut))"
+            return String(localized: "Out ~\(TimeFormatter.clock(expectedOut))")
         }
         if entry.statusKind == .onBreak {
-            return "\(entry.markCount) marks • Paused"
+            return String(localized: "\(entry.markCount) marks • Paused")
         }
         if entry.statusKind == .completed {
             if entry.toleranceApplied {
-                return "±00:00 • \(entry.markCount) marks"
+                return String(localized: "±00:00 • \(entry.markCount) marks")
             }
-            return "\(TimeFormatter.signedDuration(entry.balanceMinutes)) • \(entry.markCount) marks"
+            return String(localized: "\(TimeFormatter.signedDuration(entry.balanceMinutes)) • \(entry.markCount) marks")
         }
         if entry.statusKind == .dayOff {
-            return "Non-working day"
+            return String(localized: "Non-working day")
         }
-        return entry.expectedMinutes > 0 ? "Target \(TimeFormatter.duration(entry.expectedMinutes))" : "No marks yet"
+        return entry.expectedMinutes > 0 ? String(localized: "Target \(TimeFormatter.duration(entry.expectedMinutes))") : String(localized: "No marks yet")
     }
 }
 
@@ -479,41 +479,41 @@ private struct MediumWorkProgressView: View {
     private var detailTitle: String {
         if entry.isClockedIn, let expectedOut = entry.expectedClockOutMinutes {
             if entry.remainingMinutes == 0 && entry.expectedMinutes > 0 {
-                return "Goal complete"
+                return String(localized: "Goal complete")
             }
-            return "Out ~\(TimeFormatter.clock(expectedOut))"
+            return String(localized: "Out ~\(TimeFormatter.clock(expectedOut))")
         }
         if entry.statusKind == .completed {
             if entry.toleranceApplied {
-                return "Balance ±00:00"
+                return String(localized: "Balance ±00:00")
             }
-            return "Balance \(TimeFormatter.signedDuration(entry.balanceMinutes))"
+            return String(localized: "Balance \(TimeFormatter.signedDuration(entry.balanceMinutes))")
         }
         if let lastPunch = entry.lastPunchMinutes {
-            return "Last mark \(TimeFormatter.clock(lastPunch))"
+            return String(localized: "Last mark \(TimeFormatter.clock(lastPunch))")
         }
-        return entry.expectedMinutes > 0 ? "Target \(TimeFormatter.duration(entry.expectedMinutes))" : "Day off"
+        return entry.expectedMinutes > 0 ? String(localized: "Target \(TimeFormatter.duration(entry.expectedMinutes))") : String(localized: "Day off")
     }
 
     private var detailSubtitle: String {
         if entry.isClockedIn {
             if entry.remainingMinutes > 0 {
-                return "\(TimeFormatter.duration(entry.remainingMinutes)) remaining today"
+                return String(localized: "\(TimeFormatter.duration(entry.remainingMinutes)) remaining today")
             }
-            return "Ready to clock out"
+            return String(localized: "Ready to clock out")
         }
         if entry.statusKind == .onBreak {
             return entry.remainingMinutes > 0
-                ? "On break • \(TimeFormatter.duration(entry.remainingMinutes)) left"
-                : "On break • Goal reached"
+                ? String(localized: "On break • \(TimeFormatter.duration(entry.remainingMinutes)) left")
+                : String(localized: "On break • Goal reached")
         }
         if entry.statusKind == .completed {
-            return entry.toleranceApplied ? "Art. 58 CLT tolerance" : "Daily target reached"
+            return entry.toleranceApplied ? String(localized: "Art. 58 CLT tolerance") : String(localized: "Daily target reached")
         }
         if let lastPunch = entry.lastPunchMinutes {
-            return "Recorded at \(TimeFormatter.clock(lastPunch))"
+            return String(localized: "Recorded at \(TimeFormatter.clock(lastPunch))")
         }
-        return "Tap below to register mark"
+        return String(localized: "Tap below to register mark")
     }
 }
 
@@ -566,12 +566,18 @@ struct ChronaWorkProgressWidget: Widget {
     ChronaWidgetEntry.sample()
 }
 
+#Preview("Medium - pt-BR", as: .systemMedium) {
+    ChronaWorkProgressWidget()
+} timeline: {
+    ChronaWidgetEntry.sample()
+}
+
 #Preview("Medium - Goal Met", as: .systemMedium) {
     ChronaWorkProgressWidget()
 } timeline: {
     ChronaWidgetEntry(
         date: .now,
-        statusLabel: "Goal Met",
+        statusLabel: String(localized: "Goal Met"),
         statusKind: .completed,
         workedMinutes: 492,
         expectedMinutes: 480,

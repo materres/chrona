@@ -14,18 +14,18 @@ struct WatchSlotInfo: Equatable {
 
         switch count {
         case 0:
-            return WatchSlotInfo(index: 0, isClockIn: true, title: "Clock In", symbolName: "sunrise.fill")
+            return WatchSlotInfo(index: 0, isClockIn: true, title: String(localized: "Clock In"), symbolName: "sunrise.fill")
         case 1:
-            return WatchSlotInfo(index: 1, isClockIn: false, title: "Break / Out", symbolName: "cup.and.saucer.fill")
+            return WatchSlotInfo(index: 1, isClockIn: false, title: String(localized: "Break / Out"), symbolName: "cup.and.saucer.fill")
         case 2:
-            return WatchSlotInfo(index: 2, isClockIn: true, title: "Resume", symbolName: "arrow.uturn.forward.circle.fill")
+            return WatchSlotInfo(index: 2, isClockIn: true, title: String(localized: "Resume"), symbolName: "arrow.uturn.forward.circle.fill")
         case 3:
-            return WatchSlotInfo(index: 3, isClockIn: false, title: "Clock Out", symbolName: "sunset.fill")
+            return WatchSlotInfo(index: 3, isClockIn: false, title: String(localized: "Clock Out"), symbolName: "sunset.fill")
         default:
             return WatchSlotInfo(
                 index: count,
                 isClockIn: isClockIn,
-                title: isClockIn ? "In \(pairNumber)" : "Out \(pairNumber)",
+                title: isClockIn ? String(localized: "In \(pairNumber)") : String(localized: "Out \(pairNumber)"),
                 symbolName: isClockIn ? "arrow.uturn.forward.circle.fill" : "sunset.fill"
             )
         }
@@ -37,17 +37,17 @@ struct WatchSlotInfo: Equatable {
 
         if totalCount <= 4 {
             switch index {
-            case 0: return WatchSlotInfo(index: 0, isClockIn: true, title: "Clock In", symbolName: "sunrise.fill")
+            case 0: return WatchSlotInfo(index: 0, isClockIn: true, title: String(localized: "Clock In"), symbolName: "sunrise.fill")
             case 1:
                 let isFinal = totalCount == 2
                 return WatchSlotInfo(
                     index: 1,
                     isClockIn: false,
-                    title: isFinal ? "Clock Out" : "Break Start",
+                    title: isFinal ? String(localized: "Clock Out") : String(localized: "Break Start"),
                     symbolName: isFinal ? "sunset.fill" : "cup.and.saucer.fill"
                 )
-            case 2: return WatchSlotInfo(index: 2, isClockIn: true, title: "Break End", symbolName: "arrow.uturn.forward.circle.fill")
-            case 3: return WatchSlotInfo(index: 3, isClockIn: false, title: "Clock Out", symbolName: "sunset.fill")
+            case 2: return WatchSlotInfo(index: 2, isClockIn: true, title: String(localized: "Break End"), symbolName: "arrow.uturn.forward.circle.fill")
+            case 3: return WatchSlotInfo(index: 3, isClockIn: false, title: String(localized: "Clock Out"), symbolName: "sunset.fill")
             default: break
             }
         }
@@ -55,7 +55,7 @@ struct WatchSlotInfo: Equatable {
         return WatchSlotInfo(
             index: index,
             isClockIn: isClockIn,
-            title: isClockIn ? "In \(pairNumber)" : "Out \(pairNumber)",
+            title: isClockIn ? String(localized: "In \(pairNumber)") : String(localized: "Out \(pairNumber)"),
             symbolName: isClockIn ? "arrow.uturn.forward.circle.fill" : "cup.and.saucer.fill"
         )
     }
@@ -185,7 +185,7 @@ final class WatchStore: NSObject, WCSessionDelegate {
             "minutes": adjusted
         ]
 
-        sendCommand(payload, optimisticMessage: "Marked \(WatchTimeFormat.clock(adjusted))")
+        sendCommand(payload, optimisticMessage: String(localized: "Marked \(WatchTimeFormat.clock(adjusted))"))
     }
 
     func undoLastMark() {
@@ -198,12 +198,12 @@ final class WatchStore: NSObject, WCSessionDelegate {
             "action": "undoLastMark"
         ]
 
-        sendCommand(payload, optimisticMessage: "Last mark undone")
+        sendCommand(payload, optimisticMessage: String(localized: "Last mark undone"))
     }
 
     func requestSync() {
         guard WCSession.isSupported(), WCSession.default.isReachable else {
-            lastStatusMessage = "iPhone unreachable"
+            lastStatusMessage = String(localized: "iPhone unreachable")
             return
         }
 
@@ -211,13 +211,13 @@ final class WatchStore: NSObject, WCSessionDelegate {
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     self.applySnapshot(reply)
-                    self.lastStatusMessage = "Synced"
+                    self.lastStatusMessage = String(localized: "Synced")
                 }
             }
         } errorHandler: { _ in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
-                    self.lastStatusMessage = "Sync failed"
+                    self.lastStatusMessage = String(localized: "Sync failed")
                 }
             }
         }
@@ -236,7 +236,7 @@ final class WatchStore: NSObject, WCSessionDelegate {
                     MainActor.assumeIsolated {
                         self.applySnapshot(reply)
                         self.pendingSyncCount = max(0, self.pendingSyncCount - 1)
-                        self.lastStatusMessage = "Synced • \(optimisticMessage)"
+                        self.lastStatusMessage = String(localized: "Synced • \(optimisticMessage)")
                     }
                 }
             } errorHandler: { _ in
@@ -244,14 +244,14 @@ final class WatchStore: NSObject, WCSessionDelegate {
                 DispatchQueue.main.async {
                     MainActor.assumeIsolated {
                         self.pendingSyncCount += 1
-                        self.lastStatusMessage = "Queued for iPhone"
+                        self.lastStatusMessage = String(localized: "Queued for iPhone")
                     }
                 }
             }
         } else {
             session.transferUserInfo(payload)
             pendingSyncCount += 1
-            lastStatusMessage = "Queued for iPhone"
+            lastStatusMessage = String(localized: "Queued for iPhone")
         }
     }
 

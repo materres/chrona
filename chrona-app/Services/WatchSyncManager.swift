@@ -38,7 +38,7 @@ final class WatchSyncManager: NSObject, WCSessionDelegate {
             ? today.status.title
             : (window.map {
                 "\(TimeFormatter.clock($0.startMinutes)) – \(TimeFormatter.clock($0.endMinutes))"
-            } ?? "Day Off")
+            } ?? String(localized: "Day Off"))
 
         return [
             "dateKey": store.todayKey,

@@ -274,12 +274,14 @@ nonisolated struct WorkSchedule: Codable, Equatable, Sendable {
                 ? "Art. 71 / 611-A, III CLT"
                 : "Art. 71 CLT"
             let floorDetail = allowCollectiveReducedBreak && standardDailyMinutes > CLTRuleConstants.standardShiftBreakThresholdMinutes
-                ? "Shifts over 6h require at least 30m even with ACT/CCT reduction."
-                : "Shifts over \(standardDailyMinutes > CLTRuleConstants.standardShiftBreakThresholdMinutes ? "6h" : "4h") require at least \(TimeFormatter.duration(minBreak)) of break."
+                ? String(localized: "Shifts over 6h require at least 30m even with ACT/CCT reduction.")
+                : (standardDailyMinutes > CLTRuleConstants.standardShiftBreakThresholdMinutes
+                    ? String(localized: "Shifts over 6h require at least \(TimeFormatter.duration(minBreak)) of break.")
+                    : String(localized: "Shifts over 4h require at least \(TimeFormatter.duration(minBreak)) of break."))
             notices.append(
                 CLTNotice(
                     article: article,
-                    title: "Break shorter than legal minimum",
+                    title: String(localized: "Break shorter than legal minimum"),
                     detail: floorDetail,
                     severity: .warning
                 )
@@ -290,8 +292,8 @@ nonisolated struct WorkSchedule: Codable, Equatable, Sendable {
             notices.append(
                 CLTNotice(
                     article: "Art. 71 CLT",
-                    title: "Break exceeds 2 hours",
-                    detail: "Intrajornada breaks above 2h require a written or collective bargaining agreement.",
+                    title: String(localized: "Break exceeds 2 hours"),
+                    detail: String(localized: "Intrajornada breaks above 2h require a written or collective bargaining agreement."),
                     severity: .info
                 )
             )
@@ -301,8 +303,8 @@ nonisolated struct WorkSchedule: Codable, Equatable, Sendable {
             notices.append(
                 CLTNotice(
                     article: "Art. 67 CLT / CF Art. 7º XV",
-                    title: "No weekly rest day (DSR)",
-                    detail: "Brazilian CLT mandates at least 24 consecutive hours of weekly paid rest (preferentially on Sundays).",
+                    title: String(localized: "No weekly rest day (DSR)"),
+                    detail: String(localized: "Brazilian CLT mandates at least 24 consecutive hours of weekly paid rest (preferentially on Sundays)."),
                     severity: .warning
                 )
             )
@@ -312,8 +314,8 @@ nonisolated struct WorkSchedule: Codable, Equatable, Sendable {
             notices.append(
                 CLTNotice(
                     article: "Art. 59 CLT",
-                    title: "Daily shift exceeds 10h ceiling",
-                    detail: "Regular journey (8h) plus overtime (max 2h) cannot exceed 10h per day.",
+                    title: String(localized: "Daily shift exceeds 10h ceiling"),
+                    detail: String(localized: "Regular journey (8h) plus overtime (max 2h) cannot exceed 10h per day."),
                     severity: .warning
                 )
             )
@@ -323,8 +325,8 @@ nonisolated struct WorkSchedule: Codable, Equatable, Sendable {
             notices.append(
                 CLTNotice(
                     article: "Art. 58 CLT / CF Art. 7º XIII",
-                    title: "Weekly schedule above 44 hours",
-                    detail: "Standard CLT maximum is 44h per week (\(TimeFormatter.duration(weeklyMinutes)) configured).",
+                    title: String(localized: "Weekly schedule above 44 hours"),
+                    detail: String(localized: "Standard CLT maximum is 44h per week (\(TimeFormatter.duration(weeklyMinutes)) configured)."),
                     severity: .warning
                 )
             )
@@ -352,34 +354,32 @@ nonisolated struct DayScheduleWindow: Equatable, Sendable {
 
 nonisolated struct WorkSchedulePreset: Identifiable, Sendable {
     let id: String
-    let title: String
-    let subtitle: String
     let schedule: WorkSchedule
 
+    var title: String {
+        switch id {
+        case "clt-8x40": String(localized: "8h • 40h/wk")
+        case "clt-44-monfri": String(localized: "44h Mon–Fri")
+        case "clt-44-monsat": String(localized: "44h Mon–Sat")
+        case "clt-6x36": String(localized: "6h • 36h/wk")
+        default: id
+        }
+    }
+
+    var subtitle: String {
+        switch id {
+        case "clt-8x40": String(localized: "Mon–Fri • 09:00–18:00")
+        case "clt-44-monfri": String(localized: "9h Mon–Thu • 8h Fri")
+        case "clt-44-monsat": String(localized: "8h Mon–Fri • 4h Sat")
+        case "clt-6x36": String(localized: "Mon–Sat • 15m break")
+        default: ""
+        }
+    }
+
     static let all: [WorkSchedulePreset] = [
-        WorkSchedulePreset(
-            id: "clt-8x40",
-            title: "8h • 40h/wk",
-            subtitle: "Mon–Fri • 09:00–18:00",
-            schedule: .defaultCLT8x40
-        ),
-        WorkSchedulePreset(
-            id: "clt-44-monfri",
-            title: "44h Mon–Fri",
-            subtitle: "9h Mon–Thu • 8h Fri",
-            schedule: .clt44MonFri
-        ),
-        WorkSchedulePreset(
-            id: "clt-44-monsat",
-            title: "44h Mon–Sat",
-            subtitle: "8h Mon–Fri • 4h Sat",
-            schedule: .clt44MonSat
-        ),
-        WorkSchedulePreset(
-            id: "clt-6x36",
-            title: "6h • 36h/wk",
-            subtitle: "Mon–Sat • 15m break",
-            schedule: .clt6x36
-        )
+        WorkSchedulePreset(id: "clt-8x40", schedule: .defaultCLT8x40),
+        WorkSchedulePreset(id: "clt-44-monfri", schedule: .clt44MonFri),
+        WorkSchedulePreset(id: "clt-44-monsat", schedule: .clt44MonSat),
+        WorkSchedulePreset(id: "clt-6x36", schedule: .clt6x36)
     ]
 }

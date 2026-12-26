@@ -13,19 +13,10 @@ nonisolated enum PunchType: String, Codable, CaseIterable, Identifiable, Sendabl
 
     var title: String {
         switch self {
-        case .clockIn: "Clock In"
-        case .breakStart: "Break Start"
-        case .breakEnd: "Break End"
-        case .clockOut: "Clock Out"
-        }
-    }
-
-    var portugueseHint: String {
-        switch self {
-        case .clockIn: "Entrada"
-        case .breakStart: "Início Intervalo"
-        case .breakEnd: "Fim Intervalo"
-        case .clockOut: "Saída"
+        case .clockIn: String(localized: "Clock In")
+        case .breakStart: String(localized: "Break Start")
+        case .breakEnd: String(localized: "Break End")
+        case .clockOut: String(localized: "Clock Out")
         }
     }
 
@@ -52,7 +43,7 @@ nonisolated struct PunchSlotInfo: Equatable, Sendable {
     let index: Int
     let isClockIn: Bool
     let title: String
-    let portugueseHint: String
+    let subtitle: String
     let symbolName: String
 
     static func describe(index: Int, totalCount: Int, isDayComplete: Bool = true) -> PunchSlotInfo {
@@ -65,8 +56,8 @@ nonisolated struct PunchSlotInfo: Equatable, Sendable {
                 return PunchSlotInfo(
                     index: index,
                     isClockIn: true,
-                    title: "Clock In",
-                    portugueseHint: "Entrada",
+                    title: String(localized: "Clock In"),
+                    subtitle: String(localized: "Start shift"),
                     symbolName: "sunrise.fill"
                 )
             case 1:
@@ -74,32 +65,32 @@ nonisolated struct PunchSlotInfo: Equatable, Sendable {
                     return PunchSlotInfo(
                         index: index,
                         isClockIn: false,
-                        title: "Clock Out",
-                        portugueseHint: "Saída",
+                        title: String(localized: "Clock Out"),
+                        subtitle: String(localized: "Finish shift"),
                         symbolName: "sunset.fill"
                     )
                 }
                 return PunchSlotInfo(
                     index: index,
                     isClockIn: false,
-                    title: "Break Start",
-                    portugueseHint: "Início Intervalo",
+                    title: String(localized: "Break Start"),
+                    subtitle: String(localized: "Pause shift"),
                     symbolName: "cup.and.saucer.fill"
                 )
             case 2:
                 return PunchSlotInfo(
                     index: index,
                     isClockIn: true,
-                    title: "Break End",
-                    portugueseHint: "Fim Intervalo",
+                    title: String(localized: "Break End"),
+                    subtitle: String(localized: "Return from break"),
                     symbolName: "arrow.uturn.forward.circle.fill"
                 )
             case 3:
                 return PunchSlotInfo(
                     index: index,
                     isClockIn: false,
-                    title: "Clock Out",
-                    portugueseHint: "Saída",
+                    title: String(localized: "Clock Out"),
+                    subtitle: String(localized: "Finish shift"),
                     symbolName: "sunset.fill"
                 )
             default:
@@ -111,8 +102,8 @@ nonisolated struct PunchSlotInfo: Equatable, Sendable {
         return PunchSlotInfo(
             index: index,
             isClockIn: isClockIn,
-            title: isClockIn ? "In \(pairNumber)" : "Out \(pairNumber)",
-            portugueseHint: isClockIn ? "Entrada \(pairNumber)" : "Saída \(pairNumber)",
+            title: isClockIn ? String(localized: "In \(pairNumber)") : String(localized: "Out \(pairNumber)"),
+            subtitle: isClockIn ? String(localized: "Entry \(pairNumber)") : String(localized: "Exit \(pairNumber)"),
             symbolName: isClockIn
                 ? (index == 0 ? "sunrise.fill" : "arrow.uturn.forward.circle.fill")
                 : (isLastOut ? "sunset.fill" : "cup.and.saucer.fill")
@@ -130,32 +121,32 @@ nonisolated struct PunchSlotInfo: Equatable, Sendable {
                 return PunchSlotInfo(
                     index: 0,
                     isClockIn: true,
-                    title: "Clock In",
-                    portugueseHint: "Entrada",
+                    title: String(localized: "Clock In"),
+                    subtitle: String(localized: "Start shift"),
                     symbolName: "sunrise.fill"
                 )
             case 1:
                 return PunchSlotInfo(
                     index: 1,
                     isClockIn: false,
-                    title: "Break / Out",
-                    portugueseHint: "Intervalo / Saída",
+                    title: String(localized: "Break / Out"),
+                    subtitle: String(localized: "Pause or finish"),
                     symbolName: "cup.and.saucer.fill"
                 )
             case 2:
                 return PunchSlotInfo(
                     index: 2,
                     isClockIn: true,
-                    title: "Break End / In",
-                    portugueseHint: "Retorno Intervalo",
+                    title: String(localized: "Break End / In"),
+                    subtitle: String(localized: "Return from break"),
                     symbolName: "arrow.uturn.forward.circle.fill"
                 )
             case 3:
                 return PunchSlotInfo(
                     index: 3,
                     isClockIn: false,
-                    title: "Clock Out",
-                    portugueseHint: "Saída",
+                    title: String(localized: "Clock Out"),
+                    subtitle: String(localized: "Finish shift"),
                     symbolName: "sunset.fill"
                 )
             default:
@@ -166,8 +157,8 @@ nonisolated struct PunchSlotInfo: Equatable, Sendable {
         return PunchSlotInfo(
             index: index,
             isClockIn: isClockIn,
-            title: isClockIn ? "Clock In \(pairNumber)" : "Clock Out \(pairNumber)",
-            portugueseHint: isClockIn ? "Entrada \(pairNumber)" : "Saída \(pairNumber)",
+            title: isClockIn ? String(localized: "Clock In \(pairNumber)") : String(localized: "Clock Out \(pairNumber)"),
+            subtitle: isClockIn ? String(localized: "Entry \(pairNumber)") : String(localized: "Exit \(pairNumber)"),
             symbolName: isClockIn ? "arrow.uturn.forward.circle.fill" : "sunset.fill"
         )
     }
@@ -218,23 +209,12 @@ nonisolated enum DayStatus: String, Codable, CaseIterable, Identifiable, Sendabl
 
     var title: String {
         switch self {
-        case .normal: "Workday"
-        case .holiday: "Holiday"
-        case .compensatoryOff: "Comp. Day Off"
-        case .medicalLeave: "Medical Leave"
-        case .vacation: "Vacation"
-        case .shutdown: "Shutdown"
-        }
-    }
-
-    var portugueseLabel: String {
-        switch self {
-        case .normal: "Jornada Normal"
-        case .holiday: "Feriado"
-        case .compensatoryOff: "Folga Compensada"
-        case .medicalLeave: "Atestado"
-        case .vacation: "Férias"
-        case .shutdown: "Recesso / Coletivas"
+        case .normal: String(localized: "Workday")
+        case .holiday: String(localized: "Holiday")
+        case .compensatoryOff: String(localized: "Comp. Day Off")
+        case .medicalLeave: String(localized: "Medical Leave")
+        case .vacation: String(localized: "Vacation")
+        case .shutdown: String(localized: "Shutdown")
         }
     }
 

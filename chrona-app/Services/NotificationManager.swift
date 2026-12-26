@@ -12,36 +12,36 @@ nonisolated enum ScheduleAlertKind: String, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .start: "Start Work (Entrada)"
-        case .breakStart: "Break Start (Intervalo)"
-        case .breakEnd: "Break End (Retorno)"
-        case .end: "End Work (Saída)"
-        case .breakTimeReached: "Break Time Reached (Fim do Intervalo)"
-        case .workedTimeReached: "Daily Work Goal Reached (Meta Cumprida)"
+        case .start: String(localized: "Start Work")
+        case .breakStart: String(localized: "Break Start")
+        case .breakEnd: String(localized: "Break End")
+        case .end: String(localized: "End Work")
+        case .breakTimeReached: String(localized: "Break Time Reached")
+        case .workedTimeReached: String(localized: "Daily Work Goal Reached")
         }
     }
 
     func body(timeString: String, targetDurationString: String? = nil) -> String {
         switch self {
         case .start:
-            "It's \(timeString) — time to start your shift. Use Add Time Mark to clock in."
+            String(localized: "It's \(timeString) — time to start your shift. Use Add Time Mark to clock in.")
         case .breakStart:
-            "It's \(timeString) — time for your break. Use Add Time Mark to pause your shift."
+            String(localized: "It's \(timeString) — time for your break. Use Add Time Mark to pause your shift.")
         case .breakEnd:
-            "It's \(timeString) — your break is over. Use Add Time Mark to resume work."
+            String(localized: "It's \(timeString) — your break is over. Use Add Time Mark to resume work.")
         case .end:
-            "It's \(timeString) — end of your scheduled shift. Use Add Time Mark to clock out."
+            String(localized: "It's \(timeString) — end of your scheduled shift. Use Add Time Mark to clock out.")
         case .breakTimeReached:
             if let targetDurationString {
-                "It's \(timeString) — you've reached your \(targetDurationString) break time. Use Add Time Mark to resume work."
+                String(localized: "It's \(timeString) — you've reached your \(targetDurationString) break time. Use Add Time Mark to resume work.")
             } else {
-                "It's \(timeString) — you've reached your configured break time. Use Add Time Mark to resume work."
+                String(localized: "It's \(timeString) — you've reached your configured break time. Use Add Time Mark to resume work.")
             }
         case .workedTimeReached:
             if let targetDurationString {
-                "It's \(timeString) — you've completed your \(targetDurationString) workday goal. Use Add Time Mark to clock out."
+                String(localized: "It's \(timeString) — you've completed your \(targetDurationString) workday goal. Use Add Time Mark to clock out.")
             } else {
-                "It's \(timeString) — you've completed your configured workday hours. Use Add Time Mark to clock out."
+                String(localized: "It's \(timeString) — you've completed your configured workday hours. Use Add Time Mark to clock out.")
             }
         }
     }
@@ -73,6 +73,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
     private var scheduleSyncGeneration: Int = 0
     private var progressSyncGeneration: Int = 0
+    private var lastSyncedLocaleIdentifier: String = Locale.current.identifier
 
     /// Weak reference to the live store so foreground/background notification actions immediately update the UI.
     weak var store: TimeTrackerStore?
@@ -83,6 +84,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
     func configure(store: TimeTrackerStore) {
         self.store = store
+        self.lastSyncedLocaleIdentifier = Locale.current.identifier
         let center = UNUserNotificationCenter.current()
         center.delegate = self
         registerCategoriesIfNeeded()
@@ -104,6 +106,25 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    func resyncIfLocaleChanged(for store: TimeTrackerStore) async {
+        let currentIdentifier = Locale.current.identifier
+        guard currentIdentifier != lastSyncedLocaleIdentifier else { return }
+        lastSyncedLocaleIdentifier = currentIdentifier
+        registerCategoriesIfNeeded()
+        if store.schedule.notificationsEnabled && isAuthorized {
+            await syncScheduleNotifications(
+                for: store.schedule,
+                timeOffPeriods: store.timeOffPeriods,
+                entries: store.entries
+            )
+            await syncProgressNotifications(
+                entry: store.todayEntry,
+                schedule: store.schedule,
+                timeOffPeriods: store.timeOffPeriods
+            )
+        }
+    }
+
     var isAuthorized: Bool {
         #if os(macOS)
         authorizationStatus == .authorized || authorizationStatus == .provisional
@@ -116,7 +137,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         let icon = UNNotificationActionIcon(systemImageName: "plus.circle.fill")
         let addMarkAction = UNNotificationAction(
             identifier: Self.addTimeMarkActionIdentifier,
-            title: "Add Time Mark (Registrar Ponto)",
+            title: String(localized: "Add Time Mark"),
             options: [],
             icon: icon
         )
@@ -149,8 +170,10 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
            let fireDate = trigger.nextTriggerDate() {
             let minutes = TimeFormatter.minutes(from: fireDate)
             let kindRaw = nextProgress.content.userInfo["kind"] as? String
-            let label = kindRaw == ScheduleAlertKind.breakTimeReached.rawValue ? "Break goal" : "Work goal"
-            nextProgressAlertSummary = "\(label) at \(TimeFormatter.clock(minutes))"
+            let timeString = TimeFormatter.clock(minutes)
+            nextProgressAlertSummary = kindRaw == ScheduleAlertKind.breakTimeReached.rawValue
+                ? String(localized: "Break goal at \(timeString)")
+                : String(localized: "Work goal at \(timeString)")
         } else {
             nextProgressAlertSummary = nil
         }
@@ -560,8 +583,9 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
             try? await center.add(request)
 
-            let label = target.kind == .breakTimeReached ? "Break goal" : "Work goal"
-            summary = "\(label) at \(timeString)"
+            summary = target.kind == .breakTimeReached
+                ? String(localized: "Break goal at \(timeString)")
+                : String(localized: "Work goal at \(timeString)")
         }
 
         if generation == progressSyncGeneration {
@@ -576,8 +600,8 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         }
 
         let content = UNMutableNotificationContent()
-        content.title = "Journey Schedule Check"
-        content.body = "Hold or expand this notification to tap \"Add Time Mark\" and record a punch now."
+        content.title = String(localized: "Journey Schedule Check")
+        content.body = String(localized: "Hold or expand this notification to tap \"Add Time Mark\" and record a punch now.")
         content.sound = .default
         content.categoryIdentifier = Self.categoryIdentifier
         content.userInfo = ["kind": ScheduleAlertKind.start.rawValue]
@@ -636,7 +660,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
                         let fallbackStore = TimeTrackerStore(usePersistence: true)
                         fallbackStore.addTimeMarkNow()
                     }
-                    self.lastActionMessage = "Added time mark at \(TimeFormatter.clock(nowMinutes))"
+                    self.lastActionMessage = String(localized: "Added time mark at \(TimeFormatter.clock(nowMinutes))")
                 }
                 // Always invoke UIKit's completion handler on the main thread to avoid
                 // `_performBlockAfterCATransactionCommitSynchronizes:` assertions on iOS.

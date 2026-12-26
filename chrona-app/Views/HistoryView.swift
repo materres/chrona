@@ -8,6 +8,16 @@ enum HistoryFilter: String, CaseIterable, Identifiable {
     case timeOff = "Time Off"
 
     var id: String { rawValue }
+
+    var localizedTitle: String {
+        switch self {
+        case .all: String(localized: "All")
+        case .overtime: String(localized: "Overtime")
+        case .deficit: String(localized: "Deficit")
+        case .alerts: String(localized: "CLT Alerts")
+        case .timeOff: String(localized: "Time Off")
+        }
+    }
 }
 
 struct HistoryView: View {
@@ -41,7 +51,6 @@ struct HistoryView: View {
                 let match = dateStr.contains(query)
                     || entry.notes.lowercased().contains(query)
                     || entry.status.title.lowercased().contains(query)
-                    || entry.status.portugueseLabel.lowercased().contains(query)
                 if !match { return nil }
             }
 
@@ -136,7 +145,7 @@ struct HistoryView: View {
                             selectedFilter = filter
                         }
                     } label: {
-                        Text(filter.rawValue)
+                        Text(filter.localizedTitle)
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(isSelected ? Color.white : Color.primary)
                             .padding(.horizontal, 14)
@@ -164,10 +173,10 @@ private struct HistoryRowView: View {
 
     private var punchSummary: String {
         if entry.status != .normal && entry.punches.isEmpty {
-            return "\(entry.status.title) • \(entry.status.portugueseLabel)"
+            return entry.status.title
         }
         let sorted = entry.sortedPunches
-        guard !sorted.isEmpty else { return "No marks recorded" }
+        guard !sorted.isEmpty else { return String(localized: "No marks recorded") }
 
         var segments: [String] = []
         var idx = 0

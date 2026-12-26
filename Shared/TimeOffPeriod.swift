@@ -8,15 +8,8 @@ nonisolated enum TimeOffKind: String, Codable, CaseIterable, Identifiable, Senda
 
     var title: String {
         switch self {
-        case .vacation: "Vacation"
-        case .shutdown: "Shutdown"
-        }
-    }
-
-    var portugueseLabel: String {
-        switch self {
-        case .vacation: "Férias"
-        case .shutdown: "Recesso / Coletivas"
+        case .vacation: String(localized: "Vacation")
+        case .shutdown: String(localized: "Shutdown")
         }
     }
 

@@ -68,6 +68,7 @@ struct ContentView: View {
                 WatchSyncManager.shared.pushSnapshot()
                 Task {
                     await NotificationManager.shared.refreshStatus()
+                    await NotificationManager.shared.resyncIfLocaleChanged(for: store)
                     if store.schedule.notificationsEnabled {
                         await NotificationManager.shared.syncScheduleNotifications(
                             for: store.schedule,

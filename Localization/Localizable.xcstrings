@@ -1,0 +1,4141 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "": {
+      "shouldTranslate": false
+    },
+    "%@ (+50%%)": {
+      "shouldTranslate": false
+    },
+    "%@ active": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ativo"
+          }
+        }
+      }
+    },
+    "%@ between 22:00–05:00 (+%@ reduced-hour credit).": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ entre 22:00–05:00 (+%@ de redução da hora noturna)."
+          }
+        }
+      }
+    },
+    "%@ between 22:00–05:00 + %@ post-05:00 extension (+%@ reduced-hour credit).": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ entre 22:00–05:00 + %@ de prorrogação após 05:00 (+%@ de redução da hora noturna)."
+          }
+        }
+      }
+    },
+    "%@ inactive": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ inativo"
+          }
+        }
+      }
+    },
+    "%@ left": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ restantes"
+          }
+        }
+      }
+    },
+    "%@ remaining today": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ restantes hoje"
+          }
+        }
+      }
+    },
+    "%@ – %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ – %2$@"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "%@ • %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ • %2$@"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "%@ • %lld marks": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ • %lld mark"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ • %lld marks"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ • %lld marcação"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ • %lld marcações"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ • %lldd (%lld work)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ • %lldd (%lld úteis)"
+          }
+        }
+      }
+    },
+    "%@ • Notifications Silenced": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ • Alertas Silenciados"
+          }
+        }
+      }
+    },
+    "%@ • Notifications silenced": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ • Notificações silenciadas"
+          }
+        }
+      }
+    },
+    "%@%lldm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@%2$lldm"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "%@, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@, %2$@"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "%@, notifications silenced": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, notificações silenciadas"
+          }
+        }
+      }
+    },
+    "%@/wk": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/sem"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "shouldTranslate": false
+    },
+    "%lld calendar days": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld calendar day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld calendar days"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dia corrido"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dias corridos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld completed days": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld completed day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld completed days"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dia concluído"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dias concluídos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld completed days this month": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld completed day this month"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld completed days this month"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dia concluído neste mês"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dias concluídos neste mês"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld completed days this week": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld completed day this week"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld completed days this week"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dia concluído nesta semana"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dias concluídos nesta semana"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld completed days total": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld completed day total"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld completed days total"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dia concluído no total"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dias concluídos no total"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld marks": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mark"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld marks"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld marcação"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld marcações"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld marks recorded. Add a closing mark to calculate the day's balance.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mark recorded. Add a closing mark to calculate the day's balance."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld marks recorded. Add a closing mark to calculate the day's balance."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld marcação registrada. Adicione uma marcação de saída para calcular o saldo do dia."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld marcações registradas. Adicione uma marcação de saída para calcular o saldo do dia."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld marks • Paused": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mark • Paused"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld marks • Paused"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld marcação • Pausado"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld marcações • Pausado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld recorded • Supports 6, 8+ marks": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld recorded • Supports 6, 8+ marks"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld recorded • Supports 6, 8+ marks"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld registrada • Suporta 6, 8+ marcações"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld registradas • Suporta 6, 8+ marcações"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld working days": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld working day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld working days"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dia útil"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dias úteis"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lldd": {
+      "shouldTranslate": false
+    },
+    "%lldh": {
+      "shouldTranslate": false
+    },
+    "+%@": {
+      "shouldTranslate": false
+    },
+    "+%@ bonus": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ adicional"
+          }
+        }
+      }
+    },
+    "+1d": {
+      "shouldTranslate": false
+    },
+    "44h Mon–Fri": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "44h Seg–Sex"
+          }
+        }
+      }
+    },
+    "44h Mon–Sat": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "44h Seg–Sáb"
+          }
+        }
+      }
+    },
+    "6h • 36h/wk": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6h • 36h/sem"
+          }
+        }
+      }
+    },
+    "8h Mon–Fri • 4h Sat": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8h Seg–Sex • 4h Sáb"
+          }
+        }
+      }
+    },
+    "8h • 40h/wk": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8h • 40h/sem"
+          }
+        }
+      }
+    },
+    "9h Mon–Thu • 8h Fri": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "9h Seg–Qui • 8h Sex"
+          }
+        }
+      }
+    },
+    "ACT/CCT Reduced Break (Art. 611-A, III)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo Reduzido ACT/CCT (Art. 611-A, III)"
+          }
+        }
+      }
+    },
+    "Active": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ativo"
+          }
+        }
+      }
+    },
+    "Add In / Out Pair (+2 Marks)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar Par Entrada / Saída (+2)"
+          }
+        }
+      }
+    },
+    "Add Period": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar Período"
+          }
+        }
+      }
+    },
+    "Add Time Mark": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar Ponto"
+          }
+        }
+      }
+    },
+    "Add Time Mark (%@)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar Ponto (%@)"
+          }
+        }
+      }
+    },
+    "Add Vacation or Shutdown": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar Férias ou Recesso"
+          }
+        }
+      }
+    },
+    "Added time mark at %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponto registrado às %@"
+          }
+        }
+      }
+    },
+    "Alerts / Weekly": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertas / Semanal"
+          }
+        }
+      }
+    },
+    "Alerts silenced": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertas silenciados"
+          }
+        }
+      }
+    },
+    "All": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo"
+          }
+        }
+      }
+    },
+    "All schedule and progress notifications are silenced during this period.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as notificações de jornada e metas ficam silenciadas neste período."
+          }
+        }
+      }
+    },
+    "Allow reducing >6h intrajornada break minimum from 1h down to the 30m statutory floor.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite reduzir o intervalo intrajornada de jornadas >6h de 1h para o piso legal de 30m."
+          }
+        }
+      }
+    },
+    "Allows pre-assigning the break window when employees only punch entry and exit.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite pré-assinalar o intervalo quando o colaborador registra apenas entrada e saída."
+          }
+        }
+      }
+    },
+    "App Language": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma do App"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparência"
+          }
+        }
+      }
+    },
+    "Art. 58 CLT tolerance": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tolerância Art. 58 CLT"
+          }
+        }
+      }
+    },
+    "Art. 58 tolerance": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tolerância Art. 58"
+          }
+        }
+      }
+    },
+    "Art. 58 § 1º (5/10m)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art. 58 § 1º (5/10m)"
+          }
+        }
+      }
+    },
+    "Art. 66 / OJ 355 (+50%)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art. 66 / OJ 355 (+50%)"
+          }
+        }
+      }
+    },
+    "Art. 71 / 59 / 66": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art. 71 / 59 / 66"
+          }
+        }
+      }
+    },
+    "Art. 71 § 4º (indemnity)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art. 71 § 4º (indenizatória)"
+          }
+        }
+      }
+    },
+    "Automatically deduct scheduled break on 2-mark days spanning the break window.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconta automaticamente o intervalo previsto em dias com 2 marcações que cruzem o intervalo."
+          }
+        }
+      }
+    },
+    "Balance": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saldo"
+          }
+        }
+      }
+    },
+    "Balance %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saldo %@"
+          }
+        }
+      }
+    },
+    "Balance Impact": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impacto no Saldo"
+          }
+        }
+      }
+    },
+    "Balance ±00:00": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saldo ±00:00"
+          }
+        }
+      }
+    },
+    "Brazilian CLT Quick Reference": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Referência Rápida da CLT"
+          }
+        }
+      }
+    },
+    "Brazilian CLT mandates at least 24 consecutive hours of weekly paid rest (preferentially on Sundays).": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A CLT exige ao menos 24 horas consecutivas de descanso semanal remunerado (preferencialmente aos domingos)."
+          }
+        }
+      }
+    },
+    "Break": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo"
+          }
+        }
+      }
+    },
+    "Break %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo %@"
+          }
+        }
+      }
+    },
+    "Break / Out": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo / Saída"
+          }
+        }
+      }
+    },
+    "Break Duration": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duração do Intervalo"
+          }
+        }
+      }
+    },
+    "Break End": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fim do Intervalo"
+          }
+        }
+      }
+    },
+    "Break End (%@)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fim do Intervalo (%@)"
+          }
+        }
+      }
+    },
+    "Break End / In": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retorno / Entrada"
+          }
+        }
+      }
+    },
+    "Break Indemnity 50%": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indenização Intervalo 50%"
+          }
+        }
+      }
+    },
+    "Break Start": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Início do Intervalo"
+          }
+        }
+      }
+    },
+    "Break Start (%@)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Início do Intervalo (%@)"
+          }
+        }
+      }
+    },
+    "Break Time Reached": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo de Intervalo Atingido"
+          }
+        }
+      }
+    },
+    "Break Time Reached (%@)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo de Intervalo Atingido (%@)"
+          }
+        }
+      }
+    },
+    "Break exceeded 2 hours": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo excedeu 2 horas"
+          }
+        }
+      }
+    },
+    "Break exceeds 2 hours": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo excede 2 horas"
+          }
+        }
+      }
+    },
+    "Break goal at %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fim do intervalo às %@"
+          }
+        }
+      }
+    },
+    "Break shorter than legal minimum": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo abaixo do mínimo legal"
+          }
+        }
+      }
+    },
+    "Breaks (%lld)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalos (%lld)"
+          }
+        }
+      }
+    },
+    "Bright surface": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Superfície clara"
+          }
+        }
+      }
+    },
+    "CLT Alert": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerta CLT"
+          }
+        }
+      }
+    },
+    "CLT Alerts": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertas CLT"
+          }
+        }
+      }
+    },
+    "CLT Calculation Rules": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regras de Cálculo CLT"
+          }
+        }
+      }
+    },
+    "CLT Notices": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos CLT"
+          }
+        }
+      }
+    },
+    "CLT Preview": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévia CLT"
+          }
+        }
+      }
+    },
+    "CLT Punch Tolerance (Art. 58 § 1º)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tolerância de Ponto CLT (Art. 58 § 1º)"
+          }
+        }
+      }
+    },
+    "CLT Quick Presets": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelos Rápidos CLT"
+          }
+        }
+      }
+    },
+    "CLT Warnings": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertas CLT"
+          }
+        }
+      }
+    },
+    "CLT Work Hours Report": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relatório de Horas CLT"
+          }
+        }
+      }
+    },
+    "Calendar": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendário"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "Changes automatically recalculate your CLT balance across your history.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As alterações recalculam automaticamente o saldo CLT em todo o histórico."
+          }
+        }
+      }
+    },
+    "Clear All Entries": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar Todos os Registros"
+          }
+        }
+      }
+    },
+    "Clock In": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada"
+          }
+        }
+      }
+    },
+    "Clock In %lld": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada %lld"
+          }
+        }
+      }
+    },
+    "Clock Out": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saída"
+          }
+        }
+      }
+    },
+    "Clock Out %lld": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saída %lld"
+          }
+        }
+      }
+    },
+    "Comp. Day Off": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folga Compensada"
+          }
+        }
+      }
+    },
+    "Configured Schedule": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jornada Configurada"
+          }
+        }
+      }
+    },
+    "Custom Friday End Time": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horário Diferenciado na Sexta"
+          }
+        }
+      }
+    },
+    "Custom Saturday Shift (No Break)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jornada Diferenciada no Sábado (Sem Intervalo)"
+          }
+        }
+      }
+    },
+    "Daily Breakdown": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumo Diário"
+          }
+        }
+      }
+    },
+    "Daily Net Hours": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga Horária Diária"
+          }
+        }
+      }
+    },
+    "Daily Work Goal Reached": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta Diária Cumprida"
+          }
+        }
+      }
+    },
+    "Daily Work Goal Reached (%@)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta Diária Cumprida (%@)"
+          }
+        }
+      }
+    },
+    "Daily Worked Hours": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horas Trabalhadas por Dia"
+          }
+        }
+      }
+    },
+    "Daily overtime of %@ surpasses the standard 2h CLT cap.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As horas extras diárias (%@) ultrapassam o limite padrão de 2h da CLT."
+          }
+        }
+      }
+    },
+    "Daily shift exceeded 10h ceiling": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jornada excedeu o teto de 10h"
+          }
+        }
+      }
+    },
+    "Daily shift exceeds 10h ceiling": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jornada excede o teto de 10h"
+          }
+        }
+      }
+    },
+    "Daily target reached": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta diária atingida"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escuro"
+          }
+        }
+      }
+    },
+    "Dashed line shows standard CLT target (%@)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A linha tracejada indica a meta diária CLT (%@)"
+          }
+        }
+      }
+    },
+    "Data & Export": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dados e Exportação"
+          }
+        }
+      }
+    },
+    "Date & Status": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data e Situação"
+          }
+        }
+      }
+    },
+    "Date,Status,Mark Count,Time Marks,Worked,Break Total,Suppressed Break (Art. 71 §4),Expected,Balance,Tolerance Applied,Interjornada Deficit (Art. 66),Night Minutes,Notes": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data,Situação,Qtd. Marcações,Marcações,Trabalhado,Intervalo Total,Intervalo Suprimido (Art. 71 §4),Previsto,Saldo,Tolerância Aplicada,Déficit Interjornada (Art. 66),Minutos Noturnos,Observações"
+          }
+        }
+      }
+    },
+    "Dates": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datas"
+          }
+        }
+      }
+    },
+    "Day": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dia"
+          }
+        }
+      }
+    },
+    "Day Off": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folga"
+          }
+        }
+      }
+    },
+    "Day off": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folga"
+          }
+        }
+      }
+    },
+    "Day off / non-working day": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folga / dia não útil"
+          }
+        }
+      }
+    },
+    "Deficit": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déficit"
+          }
+        }
+      }
+    },
+    "Deficit / Delays": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déficit / Atrasos"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir"
+          }
+        }
+      }
+    },
+    "Delete %@ period": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir período de %@"
+          }
+        }
+      }
+    },
+    "Delete Day Record": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir Registro do Dia"
+          }
+        }
+      }
+    },
+    "Delete Period": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir Período"
+          }
+        }
+      }
+    },
+    "Delete Record": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir Registro"
+          }
+        }
+      }
+    },
+    "Delete all recorded workdays?": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir todos os dias registrados?"
+          }
+        }
+      }
+    },
+    "Delete this %@ period?": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir este período de %@?"
+          }
+        }
+      }
+    },
+    "Delete this day's record?": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir o registro deste dia?"
+          }
+        }
+      }
+    },
+    "Dim surface": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Superfície escura"
+          }
+        }
+      }
+    },
+    "Disregard variations up to 5m per punch and 10m total daily.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconsidera variações de até 5m por marcação e 10m no total diário."
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar"
+          }
+        }
+      }
+    },
+    "Edit Period": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar Período"
+          }
+        }
+      }
+    },
+    "Edit Workday": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar Dia"
+          }
+        }
+      }
+    },
+    "End Date": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data de Término"
+          }
+        }
+      }
+    },
+    "End Time": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saída"
+          }
+        }
+      }
+    },
+    "End Work": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encerrar Expediente"
+          }
+        }
+      }
+    },
+    "End Work (%@)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encerrar Expediente (%@)"
+          }
+        }
+      }
+    },
+    "Entry %lld": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada %lld"
+          }
+        }
+      }
+    },
+    "Evaluate total combined pauses across the shift under collective agreement instead of a single continuous break.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Considera a soma das pausas na jornada (mediante acordo coletivo) em vez de uma única pausa contínua."
+          }
+        }
+      }
+    },
+    "Exit %lld": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saída %lld"
+          }
+        }
+      }
+    },
+    "Expected": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsto"
+          }
+        }
+      }
+    },
+    "Expected Out": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saída Prevista"
+          }
+        }
+      }
+    },
+    "Export History as CSV": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar Histórico em CSV"
+          }
+        }
+      }
+    },
+    "Exported work hours log and balance.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro e saldo de horas trabalhadas exportados."
+          }
+        }
+      }
+    },
+    "Extended Break Over 2h (Art. 71 caput)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo Acima de 2h (Art. 71 caput)"
+          }
+        }
+      }
+    },
+    "Fill with Scheduled Times": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preencher com Horários Previstos"
+          }
+        }
+      }
+    },
+    "Finish shift": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encerrar expediente"
+          }
+        }
+      }
+    },
+    "Flag hours between 22:00–05:00 with reduced hour credit (52m30s) and post-05:00 extension (Súmula 60, II).": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinaliza horas entre 22:00–05:00 com hora reduzida (52m30s) e prorrogação após 05:00 (Súmula 60, II)."
+          }
+        }
+      }
+    },
+    "Friday End Time": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saída na Sexta"
+          }
+        }
+      }
+    },
+    "Get alerted with an \"Add Time Mark\" action button.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receba alertas com o botão de ação \"Registrar Ponto\"."
+          }
+        }
+      }
+    },
+    "Goal": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta"
+          }
+        }
+      }
+    },
+    "Goal Met": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta Atingida"
+          }
+        }
+      }
+    },
+    "Goal complete": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta concluída"
+          }
+        }
+      }
+    },
+    "Goal met": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta atingida"
+          }
+        }
+      }
+    },
+    "Goal reached • %lld marks": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Goal reached • %lld mark"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Goal reached • %lld marks"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Meta atingida • %lld marcação"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Meta atingida • %lld marcações"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Goal: %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta: %@"
+          }
+        }
+      }
+    },
+    "HOURS BANK": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BANCO DE HORAS"
+          }
+        }
+      }
+    },
+    "History": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histórico"
+          }
+        }
+      }
+    },
+    "Hold or expand this notification to tap \"Add Time Mark\" and record a punch now.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segure ou expanda esta notificação para tocar em \"Registrar Ponto\" agora."
+          }
+        }
+      }
+    },
+    "Holiday": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feriado"
+          }
+        }
+      }
+    },
+    "Hours": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horas"
+          }
+        }
+      }
+    },
+    "Hours Bank": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Banco de Horas"
+          }
+        }
+      }
+    },
+    "Impact": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impacto"
+          }
+        }
+      }
+    },
+    "In %lld": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E%lld"
+          }
+        }
+      }
+    },
+    "Incomplete Marks": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcações Incompletas"
+          }
+        }
+      }
+    },
+    "Interjornada Deficit": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déficit Interjornada"
+          }
+        }
+      }
+    },
+    "Interjornada Deficit (Art. 66)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déficit Interjornada (Art. 66)"
+          }
+        }
+      }
+    },
+    "Interjornada: min 11h consecutive rest between shifts; suppressed rest owed at +50%.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interjornada: mínimo de 11h consecutivas de descanso entre jornadas; tempo suprimido devido com +50%."
+          }
+        }
+      }
+    },
+    "Intrajornada breaks above 2h require a written or collective bargaining agreement.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalos intrajornada acima de 2h exigem acordo escrito ou convenção coletiva."
+          }
+        }
+      }
+    },
+    "Intrajornada: ≥1h (>6h), ≥15m (4h–6h), max 2h. Partial suppression indemnifies only missing time at +50% (indemnity, Lei 13.467/2017 & TST Tema 23). ACT/CCT may reduce to 30m or split pauses (STF Tema 1046).": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intrajornada: ≥1h (>6h), ≥15m (4h–6h), máx. 2h. A supressão parcial indeniza apenas o tempo suprimido com +50% (natureza indenizatória, Lei 13.467/2017 e TST Tema 23). ACT/CCT pode reduzir para 30m ou fracionar pausas (STF Tema 1046)."
+          }
+        }
+      }
+    },
+    "It's %@ — end of your scheduled shift. Use Add Time Mark to clock out.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "São %@ — fim do expediente previsto. Use Registrar Ponto para bater a saída."
+          }
+        }
+      }
+    },
+    "It's %@ — time for your break. Use Add Time Mark to pause your shift.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "São %@ — hora do intervalo. Use Registrar Ponto para pausar a jornada."
+          }
+        }
+      }
+    },
+    "It's %@ — time to start your shift. Use Add Time Mark to clock in.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "São %@ — hora de iniciar a jornada. Use Registrar Ponto para bater a entrada."
+          }
+        }
+      }
+    },
+    "It's %@ — you've completed your %@ workday goal. Use Add Time Mark to clock out.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "São %@ — você cumpriu a meta de %@ da jornada. Use Registrar Ponto para bater a saída."
+          }
+        }
+      }
+    },
+    "It's %@ — you've completed your configured workday hours. Use Add Time Mark to clock out.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "São %@ — você completou a carga horária configurada. Use Registrar Ponto para bater a saída."
+          }
+        }
+      }
+    },
+    "It's %@ — you've reached your %@ break time. Use Add Time Mark to resume work.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "São %@ — você atingiu o intervalo de %@. Use Registrar Ponto para retomar o trabalho."
+          }
+        }
+      }
+    },
+    "It's %@ — you've reached your configured break time. Use Add Time Mark to resume work.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "São %@ — você atingiu o tempo de intervalo configurado. Use Registrar Ponto para retomar o trabalho."
+          }
+        }
+      }
+    },
+    "It's %@ — your break is over. Use Add Time Mark to resume work.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "São %@ — fim do intervalo. Use Registrar Ponto para retomar o trabalho."
+          }
+        }
+      }
+    },
+    "Journey Schedule Check": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teste de Notificação Journey"
+          }
+        }
+      }
+    },
+    "Last mark %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último ponto %@"
+          }
+        }
+      }
+    },
+    "Last mark undone": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último ponto desfeito"
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claro"
+          }
+        }
+      }
+    },
+    "Load Sample Data": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carregar Dados de Exemplo"
+          }
+        }
+      }
+    },
+    "Load Sample History": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carregar Histórico de Exemplo"
+          }
+        }
+      }
+    },
+    "Log Day": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar Dia"
+          }
+        }
+      }
+    },
+    "Log Workday": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar Dia"
+          }
+        }
+      }
+    },
+    "Log workdays in Today or History to calculate your CLT hours balance.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registre dias em Hoje ou Histórico para calcular seu saldo de horas CLT."
+          }
+        }
+      }
+    },
+    "Longest Break": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maior Intervalo"
+          }
+        }
+      }
+    },
+    "Mandatory 24h consecutive weekly paid rest (DSR), preferentially on Sundays.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descanso semanal remunerado (DSR) obrigatório de 24h consecutivas, preferencialmente aos domingos."
+          }
+        }
+      }
+    },
+    "Marked %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrado %@"
+          }
+        }
+      }
+    },
+    "Marks": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcações"
+          }
+        }
+      }
+    },
+    "Match device": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Igual ao sistema"
+          }
+        }
+      }
+    },
+    "Medical Leave": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atestado Médico"
+          }
+        }
+      }
+    },
+    "Month": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mês"
+          }
+        }
+      }
+    },
+    "Mon–Fri • 09:00–18:00": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seg–Sex • 09:00–18:00"
+          }
+        }
+      }
+    },
+    "Mon–Sat • 15m break": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seg–Sáb • 15m intervalo"
+          }
+        }
+      }
+    },
+    "Net delta": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diferença líquida"
+          }
+        }
+      }
+    },
+    "Next Goal Alert": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo Alerta de Meta"
+          }
+        }
+      }
+    },
+    "Next month": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo mês"
+          }
+        }
+      }
+    },
+    "Night Bonus (Art. 73)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicional Noturno (Art. 73)"
+          }
+        }
+      }
+    },
+    "Night Hours (Art. 73)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horas Noturnas (Art. 73)"
+          }
+        }
+      }
+    },
+    "Night shift hours detected": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horas noturnas detectadas"
+          }
+        }
+      }
+    },
+    "No": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não"
+          }
+        }
+      }
+    },
+    "No Matching Records": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum Registro Encontrado"
+          }
+        }
+      }
+    },
+    "No Records in Period": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum Registro no Período"
+          }
+        }
+      }
+    },
+    "No Vacation or Shutdown Periods": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem Férias ou Recessos"
+          }
+        }
+      }
+    },
+    "No chart data yet.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem dados para o gráfico."
+          }
+        }
+      }
+    },
+    "No marks recorded": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma marcação registrada"
+          }
+        }
+      }
+    },
+    "No marks recorded yet": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma marcação registrada ainda"
+          }
+        }
+      }
+    },
+    "No marks yet": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem marcações ainda"
+          }
+        }
+      }
+    },
+    "No minimum": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem mínimo"
+          }
+        }
+      }
+    },
+    "No time marks yet. Tap Add Time Mark below or fill from your schedule.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem marcações ainda. Toque em Registrar Ponto abaixo ou preencha pela jornada."
+          }
+        }
+      }
+    },
+    "No weekly rest day (DSR)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem descanso semanal (DSR)"
+          }
+        }
+      }
+    },
+    "Non-working day": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dia não útil"
+          }
+        }
+      }
+    },
+    "Not Started": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não Iniciado"
+          }
+        }
+      }
+    },
+    "Notes": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Observações"
+          }
+        }
+      }
+    },
+    "Notifications": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificações"
+          }
+        }
+      }
+    },
+    "Notifications are denied in System Settings. Enable them for Journey to receive alerts.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As notificações estão desativadas nos Ajustes. Ative-as para o Journey receber alertas."
+          }
+        }
+      }
+    },
+    "Notifications silenced today": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificações silenciadas hoje"
+          }
+        }
+      }
+    },
+    "Offline ready": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronto offline"
+          }
+        }
+      }
+    },
+    "On Break": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em Intervalo"
+          }
+        }
+      }
+    },
+    "On Target / Tol.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na Meta / Tol."
+          }
+        }
+      }
+    },
+    "On break • %@ left": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo • %@ rest."
+          }
+        }
+      }
+    },
+    "On break • Goal reached": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo • Meta atingida"
+          }
+        }
+      }
+    },
+    "On time": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No horário"
+          }
+        }
+      }
+    },
+    "Only %@ elapsed between previous clock-out (%@) and clock-in (%@). %@ suppressed rest owed at +50%%.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apenas %@ entre a saída anterior (%@) e a entrada (%@). %@ de descanso suprimido devido com +50%%."
+          }
+        }
+      }
+    },
+    "Optional note (e.g., Sprint review, coffee break)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota opcional (ex.: revisão da sprint, café)"
+          }
+        }
+      }
+    },
+    "Optional note (e.g., Year-end collective recess)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota opcional (ex.: recesso coletivo de fim de ano)"
+          }
+        }
+      }
+    },
+    "Out %lld": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S%lld"
+          }
+        }
+      }
+    },
+    "Out ~%@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saída ~%@"
+          }
+        }
+      }
+    },
+    "Overtime": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora Extra"
+          }
+        }
+      }
+    },
+    "Overtime 100%": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora Extra 100%"
+          }
+        }
+      }
+    },
+    "Overtime 50%": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora Extra 50%"
+          }
+        }
+      }
+    },
+    "Overtime capped at 2h/day (+50% min) and 10h daily ceiling. Hours Bank: 6m individual, 12m ACT/CCT.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora extra limitada a 2h/dia (+50% mín.) e teto de 10h/dia. Banco de horas: 6 meses individual, 12 meses ACT/CCT."
+          }
+        }
+      }
+    },
+    "Overtime exceeded 2h limit": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora extra excedeu o limite de 2h"
+          }
+        }
+      }
+    },
+    "Pause or finish": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausar ou encerrar"
+          }
+        }
+      }
+    },
+    "Pause shift": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausar expediente"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausado"
+          }
+        }
+      }
+    },
+    "Paused (%lld marks)": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Paused (%lld mark)"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Paused (%lld marks)"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pausado (%lld marcação)"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pausado (%lld marcações)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Period": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Período"
+          }
+        }
+      }
+    },
+    "Period Type": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo de Período"
+          }
+        }
+      }
+    },
+    "Permission required to send notifications.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permissão necessária para enviar notificações."
+          }
+        }
+      }
+    },
+    "Pre-Assigned Break": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo Pré-Assinalado"
+          }
+        }
+      }
+    },
+    "Pre-Assigned Break (Art. 74 § 2º)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo Pré-Assinalado (Art. 74 § 2º)"
+          }
+        }
+      }
+    },
+    "Pre-assigned (Art. 74)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pré-assinalado (Art. 74)"
+          }
+        }
+      }
+    },
+    "Pre-assigned break applied": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo pré-assinalado aplicado"
+          }
+        }
+      }
+    },
+    "Previous month": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mês anterior"
+          }
+        }
+      }
+    },
+    "Progress": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progresso"
+          }
+        }
+      }
+    },
+    "Punch variation (%@) stays within 5 min/punch and 10 min/day (Súmula 366 TST).": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A variação (%@) permanece dentro de 5 min/marcação e 10 min/dia (Súmula 366 TST)."
+          }
+        }
+      }
+    },
+    "Queued for iPhone": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na fila para iPhone"
+          }
+        }
+      }
+    },
+    "Ready": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronto"
+          }
+        }
+      }
+    },
+    "Ready to clock out": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronto para sair"
+          }
+        }
+      }
+    },
+    "Recorded at %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrado às %@"
+          }
+        }
+      }
+    },
+    "Records a new work time mark at the current time in Journey.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra uma nova marcação de ponto no horário atual no Journey."
+          }
+        }
+      }
+    },
+    "Register Time Mark": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar Ponto"
+          }
+        }
+      }
+    },
+    "Regular journey (8h) plus overtime (max 2h) cannot exceed 10h per day.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jornada regular (8h) mais hora extra (máx. 2h) não pode exceder 10h por dia."
+          }
+        }
+      }
+    },
+    "Remaining": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restante"
+          }
+        }
+      }
+    },
+    "Remove this time mark": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover esta marcação"
+          }
+        }
+      }
+    },
+    "Replace current history with sample CLT entries?": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substituir o histórico atual por registros CLT de exemplo?"
+          }
+        }
+      }
+    },
+    "Rest below 11 hours": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descanso abaixo de 11 horas"
+          }
+        }
+      }
+    },
+    "Resume": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retomar"
+          }
+        }
+      }
+    },
+    "Resume Work": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retomar Trabalho"
+          }
+        }
+      }
+    },
+    "Return from break": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retornar do intervalo"
+          }
+        }
+      }
+    },
+    "Saturday End": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saída no Sábado"
+          }
+        }
+      }
+    },
+    "Saturday Start": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada no Sábado"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvar"
+          }
+        }
+      }
+    },
+    "Schedule": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jornada"
+          }
+        }
+      }
+    },
+    "Schedule & Settings": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jornada e Ajustes"
+          }
+        }
+      }
+    },
+    "Schedule Notifications": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificações de Jornada"
+          }
+        }
+      }
+    },
+    "Schedule alerts repeat on your active working days. Goal alerts dynamically trigger once your recorded break or worked time reaches your daily target. Expand or hold any alert to tap \"Add Time Mark\" without opening the app.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os alertas de jornada se repetem nos dias úteis ativos. Os alertas de meta disparam automaticamente quando o intervalo ou tempo trabalhado atingir o objetivo diário. Expanda ou segure qualquer alerta para tocar em \"Registrar Ponto\" sem abrir o app."
+          }
+        }
+      }
+    },
+    "Scheduled %@ break was deducted automatically from the 2-mark shift.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O intervalo previsto de %@ foi descontado automaticamente da jornada de 2 marcações."
+          }
+        }
+      }
+    },
+    "Scheduled %@ • %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsto %@ • %@"
+          }
+        }
+      }
+    },
+    "Scheduled today": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsto hoje"
+          }
+        }
+      }
+    },
+    "Search notes, date, or status": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar notas, data ou situação"
+          }
+        }
+      }
+    },
+    "Send Test Notification (5s)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar Notificação de Teste (5s)"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        }
+      }
+    },
+    "Shifts over 4h require at least %@ of break.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jornadas acima de 4h exigem ao menos %@ de intervalo."
+          }
+        }
+      }
+    },
+    "Shifts over 6h require at least %@ of break.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jornadas acima de 6h exigem ao menos %@ de intervalo."
+          }
+        }
+      }
+    },
+    "Shifts over 6h require at least 30m even with ACT/CCT reduction.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jornadas acima de 6h exigem ao menos 30m mesmo com redução por ACT/CCT."
+          }
+        }
+      }
+    },
+    "Shutdown": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recesso"
+          }
+        }
+      }
+    },
+    "Silenced Periods": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Períodos Silenciados"
+          }
+        }
+      }
+    },
+    "Silenced today (%lld)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silenciado hoje (%lld)"
+          }
+        }
+      }
+    },
+    "Split Intrajornada Break (STF Tema 1046)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo Intrajornada Fracionado (STF Tema 1046)"
+          }
+        }
+      }
+    },
+    "Standard CLT maximum is 44h per week (%@ configured).": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O limite padrão da CLT é de 44h semanais (%@ configuradas)."
+          }
+        }
+      }
+    },
+    "Standard max: 8h/day, 44h/week. Tolerance: 5m/punch and 10m/day total.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máximo padrão: 8h/dia e 44h/semana. Tolerância: 5m/marcação e 10m/dia no total."
+          }
+        }
+      }
+    },
+    "Start Date": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data de Início"
+          }
+        }
+      }
+    },
+    "Start Time": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada"
+          }
+        }
+      }
+    },
+    "Start Time (%@)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada (%@)"
+          }
+        }
+      }
+    },
+    "Start Work": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar Expediente"
+          }
+        }
+      }
+    },
+    "Start shift": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar expediente"
+          }
+        }
+      }
+    },
+    "Status": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Situação"
+          }
+        }
+      }
+    },
+    "Sundays & holidays": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domingos e feriados"
+          }
+        }
+      }
+    },
+    "Sundays and national holidays overtime counts at 100%.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horas extras em domingos e feriados nacionais contam com 100%."
+          }
+        }
+      }
+    },
+    "Supports 2, 4, 6, 8, or more marks. Marks alternate chronologically between In and Out. Swipe any mark to remove it.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suporta 2, 4, 6, 8 ou mais marcações. Elas se alternam cronologicamente entre Entrada e Saída. Deslize qualquer marcação para remover."
+          }
+        }
+      }
+    },
+    "Suppress warnings when written or collective agreement permits breaks longer than 2 hours.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oculta avisos quando acordo escrito ou coletivo permite intervalos acima de 2 horas."
+          }
+        }
+      }
+    },
+    "Suppressed %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suprimido %@"
+          }
+        }
+      }
+    },
+    "Suppressed Break (Art. 71 § 4º)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo Suprimido (Art. 71 § 4º)"
+          }
+        }
+      }
+    },
+    "Suppressed break time (%@)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo suprimido (%@)"
+          }
+        }
+      }
+    },
+    "Switch between Light, Dark, or System appearance. Journey follows your device language by default; tap App Language to change it in iOS Settings.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alterne entre Claro, Escuro ou Sistema. O Journey segue o idioma do dispositivo por padrão; toque em Idioma do App para alterar nos Ajustes do iOS."
+          }
+        }
+      }
+    },
+    "Switch between Light, Dark, or System appearance. Journey follows your macOS language (System Settings → General → Language & Region).": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alterne entre Claro, Escuro ou Sistema. O Journey segue o idioma do macOS (Ajustes do Sistema → Geral → Idioma e Região)."
+          }
+        }
+      }
+    },
+    "Sync (%lld queued)": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sync (%lld queued)"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sync (%lld queued)"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sincronizar (%lld na fila)"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sincronizar (%lld na fila)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Sync failed": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falha ao sincronizar"
+          }
+        }
+      }
+    },
+    "Sync iPhone": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizar iPhone"
+          }
+        }
+      }
+    },
+    "Synced": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizado"
+          }
+        }
+      }
+    },
+    "Synced • %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizado • %@"
+          }
+        }
+      }
+    },
+    "System": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistema"
+          }
+        }
+      }
+    },
+    "Tap any day on the calendar or use the button above to add a period. Schedule and goal notifications are automatically silenced on those days.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque em qualquer dia no calendário ou use o botão acima para adicionar um período. As notificações de jornada e meta são silenciadas automaticamente nesses dias."
+          }
+        }
+      }
+    },
+    "Tap below to register mark": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque abaixo para registrar"
+          }
+        }
+      }
+    },
+    "Target %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta %@"
+          }
+        }
+      }
+    },
+    "Target reached": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta atingida"
+          }
+        }
+      }
+    },
+    "Test alert scheduled in 5s. Background or pull down to tap \"Add Time Mark\".": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerta de teste agendado para 5s. Minimize o app ou puxe a notificação para tocar em \"Registrar Ponto\"."
+          }
+        }
+      }
+    },
+    "Time Marks": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcações"
+          }
+        }
+      }
+    },
+    "Time Off": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausências"
+          }
+        }
+      }
+    },
+    "To compensate": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A compensar"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoje"
+          }
+        }
+      }
+    },
+    "Today (%lld)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoje (%lld)"
+          }
+        }
+      }
+    },
+    "Today Balance": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saldo de Hoje"
+          }
+        }
+      }
+    },
+    "Today's Time Marks": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcações de Hoje"
+          }
+        }
+      }
+    },
+    "Toggle next-day (+24h) for overnight shifts": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alternar dia seguinte (+24h) para turnos noturnos"
+          }
+        }
+      }
+    },
+    "Tolerance Days": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dias com Tolerância"
+          }
+        }
+      }
+    },
+    "Total Expected": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total Previsto"
+          }
+        }
+      }
+    },
+    "Total Worked": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total Trabalhado"
+          }
+        }
+      }
+    },
+    "Total break of %@ exceeds the standard 2h ceiling by %@ without a configured written/collective agreement.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O intervalo total de %@ excede o teto padrão de 2h em %@ sem acordo escrito/coletivo configurado."
+          }
+        }
+      }
+    },
+    "Total worked time of %@ exceeds the maximum 10h daily limit (even under Hours Bank).": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O total trabalhado de %@ excede o limite diário máximo de 10h (mesmo em Banco de Horas)."
+          }
+        }
+      }
+    },
+    "Track Night Shift Bonus (Art. 73)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calcular Adicional Noturno (Art. 73)"
+          }
+        }
+      }
+    },
+    "Track today's work progress and quickly register a time mark from the medium widget.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acompanhe o progresso do dia e registre pontos rapidamente pelo widget médio."
+          }
+        }
+      }
+    },
+    "Try another filter or log a workday below.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tente outro filtro ou registre um dia abaixo."
+          }
+        }
+      }
+    },
+    "Type": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo"
+          }
+        }
+      }
+    },
+    "Undo Last": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfazer Último"
+          }
+        }
+      }
+    },
+    "Undo last time mark": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfazer última marcação"
+          }
+        }
+      }
+    },
+    "Unpaired time mark": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcação sem par"
+          }
+        }
+      }
+    },
+    "Urban night work (22:00–05:00): 52m30s equals 1 paid hour (+20% min), extending past 05:00 after 4h+ night shift.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabalho noturno urbano (22:00–05:00): 52m30s equivale a 1 hora (+20% mín.), estendendo-se após 05:00 em jornadas com 4h+ noturnas."
+          }
+        }
+      }
+    },
+    "Vacation": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Férias"
+          }
+        }
+      }
+    },
+    "Variation (%@) stays within 5 min on entry/exit and 10 min/day (Súmula 366 TST).": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A variação (%@) permanece dentro de 5 min na entrada/saída e 10 min/dia (Súmula 366 TST)."
+          }
+        }
+      }
+    },
+    "Variation of %@ is disregarded by CLT rules.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A variação de %@ é desconsiderada pelas regras da CLT."
+          }
+        }
+      }
+    },
+    "Week": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana"
+          }
+        }
+      }
+    },
+    "Weekdays & Saturdays": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dias úteis e sábados"
+          }
+        }
+      }
+    },
+    "Weekly Alerts Scheduled": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertas Agendados"
+          }
+        }
+      }
+    },
+    "Weekly Total": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total Semanal"
+          }
+        }
+      }
+    },
+    "Weekly schedule above 44 hours": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jornada semanal acima de 44 horas"
+          }
+        }
+      }
+    },
+    "Within 10 min daily tolerance": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentro da tolerância de 10 min"
+          }
+        }
+      }
+    },
+    "Within tolerance window": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentro da tolerância"
+          }
+        }
+      }
+    },
+    "Work Progress": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progresso do Dia"
+          }
+        }
+      }
+    },
+    "Work Schedule": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jornada de Trabalho"
+          }
+        }
+      }
+    },
+    "Work goal at %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta diária às %@"
+          }
+        }
+      }
+    },
+    "Workday": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dia Útil"
+          }
+        }
+      }
+    },
+    "Worked": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabalhado"
+          }
+        }
+      }
+    },
+    "Worked %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabalhado %@"
+          }
+        }
+      }
+    },
+    "Worked %@ with %@ effective break (combined across %lld pauses); minimum is %@. %@ owed at +50%% (indemnity, Reforma Trabalhista).": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabalhado %@ com %@ de intervalo efetivo (somado em %lld pausas); mínimo de %@. %@ devido com +50%% (natureza indenizatória, Reforma Trabalhista)."
+          }
+        }
+      }
+    },
+    "Worked %@ with %@ effective break (longest continuous: %@, total: %@); minimum is %@. %@ owed at +50%% (indemnity, Reforma Trabalhista).": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabalhado %@ com %@ de intervalo efetivo (maior contínuo: %@, total: %@); mínimo de %@. %@ devido com +50%% (natureza indenizatória, Reforma Trabalhista)."
+          }
+        }
+      }
+    },
+    "Worked %@ with %@ effective break; minimum is %@. %@ owed at +50%% (indemnity, Reforma Trabalhista).": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabalhado %@ com %@ de intervalo efetivo; mínimo de %@. %@ devido com +50%% (natureza indenizatória, Reforma Trabalhista)."
+          }
+        }
+      }
+    },
+    "Worked %@ • Break %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabalhado %@ • Intervalo %@"
+          }
+        }
+      }
+    },
+    "Working": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabalhando"
+          }
+        }
+      }
+    },
+    "Working Days": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dias Úteis"
+          }
+        }
+      }
+    },
+    "Yes": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim"
+          }
+        }
+      }
+    },
+    "iPhone connected": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone conectado"
+          }
+        }
+      }
+    },
+    "iPhone unreachable": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone inacessível"
+          }
+        }
+      }
+    },
+    "of %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de %@"
+          }
+        }
+      }
+    },
+    "of %@ scheduled • %lld marks": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "of %@ scheduled • %lld mark"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "of %@ scheduled • %lld marks"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "de %@ previstos • %lld marcação"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "de %@ previstos • %lld marcações"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "today": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hoje"
+          }
+        }
+      }
+    },
+    "±00:00 • %lld marks": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "±00:00 • %lld mark"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "±00:00 • %lld marks"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "±00:00 • %lld marcação"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "±00:00 • %lld marcações"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
