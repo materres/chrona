@@ -2357,6 +2357,16 @@
         }
       }
     },
+    "Journey. Loading your workspace…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journey. Carregando sua jornada…"
+          }
+        }
+      }
+    },
     "Last mark %@": {
       "localizations": {
         "pt-BR": {
@@ -2413,6 +2423,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carregar Histórico de Exemplo"
+          }
+        }
+      }
+    },
+    "Loading your workspace…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carregando sua jornada…"
           }
         }
       }
@@ -4153,6 +4173,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dentro da tolerância"
+          }
+        }
+      }
+    },
+    "Work Hours & CLT Balance": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jornada e Banco de Horas CLT"
           }
         }
       }
