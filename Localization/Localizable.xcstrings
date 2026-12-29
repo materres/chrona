@@ -2807,6 +2807,46 @@
         }
       }
     },
+    "Offline • %lld queued": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offline • %lld queued"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offline • %lld queued"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offline • %lld na fila"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offline • %lld na fila"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "On Break": {
       "localizations": {
         "pt-BR": {
@@ -3793,6 +3833,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sincronizado • %@"
+          }
+        }
+      }
+    },
+    "Syncing…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizando…"
           }
         }
       }

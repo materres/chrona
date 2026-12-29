@@ -282,6 +282,20 @@ final class TimeTrackerStore {
         upsert(entry)
     }
 
+    /// Removes a specific minute (when provided) or the latest punch for `dateKey` idempotently.
+    func undoTimeMark(dateKey: String, minutes: Int? = nil) {
+        guard var entry = entry(for: dateKey), !entry.punches.isEmpty else { return }
+        if let minutes {
+            guard let idx = entry.punches.lastIndex(where: { $0.minutesFromMidnight == minutes }) else {
+                return
+            }
+            entry.punches.remove(at: idx)
+        } else {
+            entry.removeLastPunch()
+        }
+        upsert(entry)
+    }
+
     func previousEntry(before dateKey: String) -> WorkEntry? {
         entries
             .filter { $0.dateKey < dateKey && $0.lastClockOutMinutes != nil }
@@ -377,7 +391,7 @@ final class TimeTrackerStore {
         entries = []
     }
 
-    func reloadFromPersistence() {
+    func reloadFromPersistence(pushToWatch: Bool = true) {
         guard let persistenceURL,
               let payload = SharedPersistence.load(from: persistenceURL) else {
             return
@@ -418,7 +432,9 @@ final class TimeTrackerStore {
                 timeOffPeriods: updatedPeriods
             )
         }
-        WatchSyncManager.shared.pushSnapshot()
+        if pushToWatch {
+            WatchSyncManager.shared.pushSnapshot()
+        }
     }
 
     private func save() {

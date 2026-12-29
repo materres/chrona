@@ -121,15 +121,29 @@ struct ContentView: View {
                         .font(.system(size: 10))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                } else if store.isSyncing && store.lastSyncedAt == nil {
+                    Text("Syncing…")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                } else if !store.isReachable && store.pendingSyncCount > 0 {
+                    Text("Offline • \(store.pendingSyncCount) queued")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 } else {
                     Text(store.isReachable ? "iPhone connected" : "Offline ready")
                         .font(.system(size: 10))
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
             }
             .padding(.horizontal, 6)
             .padding(.top, 12)
             .padding(.bottom, 4)
+            .onChange(of: context.date) { _, _ in
+                store.periodicForegroundTick()
+            }
         }
     }
 
@@ -197,10 +211,13 @@ struct ContentView: View {
                     store.requestSync()
                 } label: {
                     Label(
-                        store.pendingSyncCount > 0 ? String(localized: "Sync (\(store.pendingSyncCount) queued)") : String(localized: "Sync iPhone"),
+                        store.isSyncing
+                            ? String(localized: "Syncing…")
+                            : (store.pendingSyncCount > 0 ? String(localized: "Sync (\(store.pendingSyncCount) queued)") : String(localized: "Sync iPhone")),
                         systemImage: "arrow.triangle.2.circlepath"
                     )
                 }
+                .disabled(store.isSyncing)
             }
         }
     }
@@ -211,6 +228,9 @@ struct ContentView: View {
         }
         if store.isPaused {
             return (String(localized: "Paused"), WatchPalette.warning)
+        }
+        if store.todayPunches.isEmpty && !store.dayStatusLabel.isEmpty {
+            return (store.dayStatusLabel, WatchPalette.deepBlue)
         }
         return (String(localized: "Ready"), .secondary)
     }
