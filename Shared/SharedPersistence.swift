@@ -3,6 +3,7 @@ import Foundation
 nonisolated enum ChronaWidgetConstants {
     static let appGroupID = "group.com.marcoterrespersonalteam.chronaapp"
     static let widgetKind = "ChronaWorkProgressWidget"
+    static let watchWidgetKind = "ChronaWatchProgressWidget"
     static let dataDidChangeNotification = "group.com.marcoterrespersonalteam.chronaapp.dataDidChange"
 }
 

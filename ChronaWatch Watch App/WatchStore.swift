@@ -1,93 +1,7 @@
 import Foundation
 import Observation
 import WatchConnectivity
-
-struct WatchSlotInfo: Equatable {
-    let index: Int
-    let isClockIn: Bool
-    let title: String
-    let symbolName: String
-
-    static func nextAction(afterCount count: Int) -> WatchSlotInfo {
-        let isClockIn = count % 2 == 0
-        let pairNumber = (count / 2) + 1
-
-        switch count {
-        case 0:
-            return WatchSlotInfo(index: 0, isClockIn: true, title: String(localized: "Clock In"), symbolName: "sunrise.fill")
-        case 1:
-            return WatchSlotInfo(index: 1, isClockIn: false, title: String(localized: "Break / Out"), symbolName: "cup.and.saucer.fill")
-        case 2:
-            return WatchSlotInfo(index: 2, isClockIn: true, title: String(localized: "Resume"), symbolName: "arrow.uturn.forward.circle.fill")
-        case 3:
-            return WatchSlotInfo(index: 3, isClockIn: false, title: String(localized: "Clock Out"), symbolName: "sunset.fill")
-        default:
-            return WatchSlotInfo(
-                index: count,
-                isClockIn: isClockIn,
-                title: isClockIn ? String(localized: "In \(pairNumber)") : String(localized: "Out \(pairNumber)"),
-                symbolName: isClockIn ? "arrow.uturn.forward.circle.fill" : "sunset.fill"
-            )
-        }
-    }
-
-    static func describe(index: Int, totalCount: Int) -> WatchSlotInfo {
-        let isClockIn = index % 2 == 0
-        let pairNumber = (index / 2) + 1
-
-        if totalCount <= 4 {
-            switch index {
-            case 0: return WatchSlotInfo(index: 0, isClockIn: true, title: String(localized: "Clock In"), symbolName: "sunrise.fill")
-            case 1:
-                let isFinal = totalCount == 2
-                return WatchSlotInfo(
-                    index: 1,
-                    isClockIn: false,
-                    title: isFinal ? String(localized: "Clock Out") : String(localized: "Break Start"),
-                    symbolName: isFinal ? "sunset.fill" : "cup.and.saucer.fill"
-                )
-            case 2: return WatchSlotInfo(index: 2, isClockIn: true, title: String(localized: "Break End"), symbolName: "arrow.uturn.forward.circle.fill")
-            case 3: return WatchSlotInfo(index: 3, isClockIn: false, title: String(localized: "Clock Out"), symbolName: "sunset.fill")
-            default: break
-            }
-        }
-
-        return WatchSlotInfo(
-            index: index,
-            isClockIn: isClockIn,
-            title: isClockIn ? String(localized: "In \(pairNumber)") : String(localized: "Out \(pairNumber)"),
-            symbolName: isClockIn ? "arrow.uturn.forward.circle.fill" : "cup.and.saucer.fill"
-        )
-    }
-}
-
-enum WatchTimeFormat {
-    static func clock(_ totalMinutes: Int) -> String {
-        let normalized = ((totalMinutes % 1440) + 1440) % 1440
-        return String(format: "%02d:%02d", normalized / 60, normalized % 60)
-    }
-
-    static func compactDuration(_ totalMinutes: Int) -> String {
-        let absMin = abs(totalMinutes)
-        return String(format: "%02d:%02d", absMin / 60, absMin % 60)
-    }
-
-    static func signedDuration(_ totalMinutes: Int) -> String {
-        if totalMinutes == 0 { return "00:00" }
-        let sign = totalMinutes > 0 ? "+" : "-"
-        return "\(sign)\(compactDuration(abs(totalMinutes)))"
-    }
-
-    static func minutes(from date: Date, calendar: Calendar = .current) -> Int {
-        let comps = calendar.dateComponents([.hour, .minute], from: date)
-        return (comps.hour ?? 0) * 60 + (comps.minute ?? 0)
-    }
-
-    static func dateKey(from date: Date = Date(), calendar: Calendar = .current) -> String {
-        let comps = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", comps.year ?? 2026, comps.month ?? 1, comps.day ?? 1)
-    }
-}
+import WidgetKit
 
 private nonisolated struct PendingWatchCommand: Codable, Equatable, Sendable {
     let id: String
@@ -113,7 +27,7 @@ private nonisolated struct PendingWatchCommand: Codable, Equatable, Sendable {
 @Observable
 @MainActor
 final class WatchStore: NSObject, WCSessionDelegate {
-    var dateKey: String = WatchTimeFormat.dateKey()
+    var dateKey: String = DateKey.string(from: Date())
     var expectedMinutes: Int = 8 * 60
     var totalBalanceMinutes: Int = 0
     var todayPunches: [Int] = []
@@ -135,7 +49,6 @@ final class WatchStore: NSObject, WCSessionDelegate {
     private var lastAutoSyncAttemptAt: Date = .distantPast
     private var statusClearGeneration: Int = 0
 
-    private let defaultsKey = "chrona.watch.snapshot.v1"
     private let pendingCommandsDefaultsKey = "chrona.watch.pendingCommands.v1"
 
     override init() {
@@ -148,11 +61,15 @@ final class WatchStore: NSObject, WCSessionDelegate {
 
     static func preview() -> WatchStore {
         let store = WatchStore()
-        store.todayPunches = [9 * 60, 12 * 60, 13 * 60]
-        store.expectedMinutes = 8 * 60
-        store.totalBalanceMinutes = 173
-        store.scheduleLabel = "09:00 – 18:00"
-        store.dayStatusLabel = ""
+        let sample = WatchSnapshotData.sample()
+        store.dateKey = sample.dateKey
+        store.todayPunches = sample.todayPunches
+        store.expectedMinutes = sample.expectedMinutes
+        store.totalBalanceMinutes = sample.totalBalanceMinutes
+        store.scheduleLabel = sample.scheduleLabel
+        store.dayStatusLabel = sample.dayStatusLabel
+        store.breakStartMinutes = sample.breakStartMinutes
+        store.breakEndMinutes = sample.breakEndMinutes
         store.isReachable = true
         return store
     }
@@ -170,54 +87,47 @@ final class WatchStore: NSObject, WCSessionDelegate {
         }
     }
 
+    private var currentSnapshotData: WatchSnapshotData {
+        WatchSnapshotData(
+            dateKey: dateKey,
+            expectedMinutes: expectedMinutes,
+            totalBalanceMinutes: totalBalanceMinutes,
+            todayPunches: todayPunches,
+            scheduleLabel: scheduleLabel,
+            dayStatusLabel: dayStatusLabel,
+            usePreAssignedBreak: usePreAssignedBreak,
+            breakStartMinutes: breakStartMinutes,
+            breakEndMinutes: breakEndMinutes,
+            updatedAt: lastSnapshotUpdatedAt
+        )
+    }
+
     var isClockedIn: Bool {
-        todayPunches.count % 2 == 1
+        currentSnapshotData.isClockedIn
     }
 
     var isPaused: Bool {
-        todayPunches.count >= 2 && todayPunches.count % 2 == 0
+        currentSnapshotData.isPaused
     }
 
-    var nextAction: WatchSlotInfo {
-        WatchSlotInfo.nextAction(afterCount: todayPunches.count)
+    var nextAction: PunchSlotInfo {
+        currentSnapshotData.nextAction
     }
 
     func workedMinutes(at date: Date) -> Int {
-        let refMinutes = WatchTimeFormat.minutes(from: date)
-        var total = 0
-        var idx = 0
-        let sorted = todayPunches.sorted()
-        while idx < sorted.count {
-            let start = sorted[idx]
-            if idx + 1 < sorted.count {
-                total += max(0, sorted[idx + 1] - start)
-            } else {
-                let effectiveRef = (refMinutes < start && (start - refMinutes) > 360)
-                    ? refMinutes + 1440
-                    : refMinutes
-                if effectiveRef > start {
-                    total += (effectiveRef - start)
-                }
-            }
-            idx += 2
-        }
-
-        if sorted.count == 2,
-           usePreAssignedBreak,
-           let bs = breakStartMinutes,
-           let be = breakEndMinutes,
-           be > bs,
-           sorted[0] <= bs,
-           sorted[1] >= be {
-            total = max(0, total - (be - bs))
-        }
-
-        return total
+        currentSnapshotData.workedMinutes(at: date)
     }
 
     func progress(at date: Date) -> Double {
-        guard expectedMinutes > 0 else { return workedMinutes(at: date) > 0 ? 1 : 0 }
-        return min(max(Double(workedMinutes(at: date)) / Double(expectedMinutes), 0), 1)
+        currentSnapshotData.progress(at: date)
+    }
+
+    func remainingMinutes(at date: Date) -> Int {
+        currentSnapshotData.remainingMinutes(at: date)
+    }
+
+    func expectedClockOutMinutes(at date: Date) -> Int? {
+        currentSnapshotData.expectedClockOutMinutes(at: date)
     }
 
     // MARK: - Lifecycle & Automatic Sync
@@ -357,7 +267,7 @@ final class WatchStore: NSObject, WCSessionDelegate {
 
     func quickPunchNow() {
         rollDayIfNeeded()
-        let nowMinutes = WatchTimeFormat.minutes(from: Date())
+        let nowMinutes = TimeFormatter.minutes(from: Date())
 
         let adjusted: Int
         if let last = todayPunches.last, nowMinutes < last && (last - nowMinutes) > 360 {
@@ -381,7 +291,7 @@ final class WatchStore: NSObject, WCSessionDelegate {
         )
         appendPendingCommand(cmd)
 
-        let optimisticMessage = String(localized: "Marked \(WatchTimeFormat.clock(adjusted))")
+        let optimisticMessage = String(localized: "Marked \(TimeFormatter.clock(adjusted))")
         if WCSession.isSupported() && WCSession.default.isReachable {
             performSync(
                 userInitiated: true,
@@ -552,7 +462,7 @@ final class WatchStore: NSObject, WCSessionDelegate {
     }
 
     private func rollDayIfNeeded() {
-        let currentKey = WatchTimeFormat.dateKey()
+        let currentKey = DateKey.string(from: Date())
         if dateKey != currentKey {
             dateKey = currentKey
             todayPunches = []
@@ -562,28 +472,22 @@ final class WatchStore: NSObject, WCSessionDelegate {
     }
 
     private func saveCache() {
-        var dict: [String: Any] = [
-            "dateKey": dateKey,
-            "expectedMinutes": expectedMinutes,
-            "totalBalanceMinutes": totalBalanceMinutes,
-            "todayPunches": todayPunches,
-            "scheduleLabel": scheduleLabel,
-            "dayStatusLabel": dayStatusLabel,
-            "usePreAssignedBreak": usePreAssignedBreak,
-            "updatedAt": lastSnapshotUpdatedAt
-        ]
-        if let breakStartMinutes {
-            dict["breakStartMinutes"] = breakStartMinutes
-        }
-        if let breakEndMinutes {
-            dict["breakEndMinutes"] = breakEndMinutes
-        }
-        UserDefaults.standard.set(dict, forKey: defaultsKey)
+        WatchSnapshotStore.save(currentSnapshotData)
+        WidgetCenter.shared.reloadTimelines(ofKind: ChronaWidgetConstants.watchWidgetKind)
     }
 
     private func loadCache() {
-        guard let dict = UserDefaults.standard.dictionary(forKey: defaultsKey) else { return }
-        applySnapshot(dict, force: true)
+        let cached = WatchSnapshotStore.load()
+        dateKey = cached.dateKey
+        expectedMinutes = cached.expectedMinutes
+        totalBalanceMinutes = cached.totalBalanceMinutes
+        todayPunches = cached.sortedPunches
+        scheduleLabel = cached.scheduleLabel
+        dayStatusLabel = cached.dayStatusLabel
+        usePreAssignedBreak = cached.usePreAssignedBreak
+        breakStartMinutes = cached.breakStartMinutes
+        breakEndMinutes = cached.breakEndMinutes
+        lastSnapshotUpdatedAt = cached.updatedAt
     }
 
     // MARK: - WCSessionDelegate

@@ -46,6 +46,19 @@ nonisolated struct PunchSlotInfo: Equatable, Sendable {
     let subtitle: String
     let symbolName: String
 
+    /// Short title suited for compact surfaces like Apple Watch buttons and widgets.
+    var compactTitle: String {
+        switch index {
+        case 0: return String(localized: "Clock In")
+        case 1: return String(localized: "Break / Out")
+        case 2: return String(localized: "Resume")
+        case 3: return String(localized: "Clock Out")
+        default:
+            let pairNumber = (index / 2) + 1
+            return isClockIn ? String(localized: "In \(pairNumber)") : String(localized: "Out \(pairNumber)")
+        }
+    }
+
     static func describe(index: Int, totalCount: Int, isDayComplete: Bool = true) -> PunchSlotInfo {
         let isClockIn = index % 2 == 0
         let pairNumber = (index / 2) + 1

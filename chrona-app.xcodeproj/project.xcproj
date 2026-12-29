@@ -14,8 +14,31 @@
   },
   "files": [
     { "kind": "folder", "path": "chrona-app", "target-membership": [ "chrona-app" ] },
-    { "kind": "folder", "path": "Shared", "target-membership": [ "ChronaWidgetExtension", "chrona-app" ] },
-    { "kind": "folder", "path": "Localization", "target-membership": [ "ChronaWatch Watch App", "ChronaWidgetExtension", "chrona-app" ] },
+    {
+      "kind": "folder",
+      "path": "Shared",
+      "target-membership": [
+        "ChronaWatch Watch App",
+        "ChronaWatchWidgetExtension",
+        "ChronaWidgetExtension",
+        "chrona-app",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "ChronaWatch Watch App",
+          "exclusions": [
+            "PunchTimeMarkIntent.swift",
+          ],
+        },
+        {
+          "target": "ChronaWatchWidgetExtension",
+          "exclusions": [
+            "PunchTimeMarkIntent.swift",
+          ],
+        },
+      ],
+    },
+    { "kind": "folder", "path": "Localization", "target-membership": [ "ChronaWatch Watch App", "ChronaWatchWidgetExtension", "ChronaWidgetExtension", "chrona-app" ] },
     {
       "kind": "folder",
       "path": "ChronaWidgetExtension",
@@ -33,12 +56,28 @@
     },
     { "kind": "folder", "path": "ChronaWatch Watch App", "target-membership": [ "ChronaWatch Watch App" ] },
     {
+      "kind": "folder",
+      "path": "ChronaWatchWidgetExtension",
+      "target-membership": [
+        "ChronaWatchWidgetExtension",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "ChronaWatchWidgetExtension",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    },
+    {
       "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/chrona-app.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/ChronaWidgetExtension.appex", "id": "DF5654B130DD3BE900AEA8A2", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "chrona-app/copy/Embed Foundation Extensions", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
         { "path": "<PRODUCTS>/ChronaWatch Watch App.app", "id": "DF5654A130DD3BE900AEA8A2", "type": "wrapper.application", "index": false, "target-membership": [ { "build-phase": "chrona-app/copy/Embed Watch Content", "platforms": [ "ios" ], "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
+        { "path": "<PRODUCTS>/ChronaWatchWidgetExtension.appex", "id": "DF5654C130DD3BE900AEA8A2", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "ChronaWatch Watch App/copy/Embed Foundation Extensions", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
       ],
     },
   ],
@@ -111,14 +150,23 @@
       "id": "DF5654A030DD3BE900AEA8A2",
       "product": "Products/ChronaWatch Watch App.app",
       "product-type": "application",
+      "dependencies": [
+        "ChronaWatchWidgetExtension",
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
         "resources",
+        {
+          "kind": "copy",
+          "name": "Embed Foundation Extensions",
+          "bundle-base-path": "plugins-directory",
+        },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "CODE_SIGN_ENTITLEMENTS": "ChronaWatch Watch App/ChronaWatch.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
         "DEVELOPMENT_TEAM": "Z5KR4Q5RMP",
@@ -127,7 +175,7 @@
         "INFOPLIST_KEY_CFBundleDisplayName": "Journey",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations": "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown",
         "INFOPLIST_KEY_WKCompanionAppBundleIdentifier": "com.marcoterrespersonalteam.chronaapp",
-        "INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp": "YES",
+        "INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp": "NO",
         "LD_RUNPATH_SEARCH_PATHS": [
           "$(inherited)",
           "@executable_path/Frameworks",
@@ -136,6 +184,50 @@
         "MARKETING_VERSION": "1.0",
         "PRODUCT_BUNDLE_IDENTIFIER": "com.marcoterrespersonalteam.chronaapp.watchkitapp",
         "PRODUCT_NAME": "$(TARGET_NAME)",
+        "REGISTER_APP_GROUPS": "YES",
+        "SDKROOT": "watchos",
+        "SKIP_INSTALL": "YES",
+        "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "5.0",
+        "TARGETED_DEVICE_FAMILY": "4",
+        "VALIDATE_PRODUCT[config=Release]": "YES",
+      },
+    }, {
+      "name": "ChronaWatchWidgetExtension",
+      "id": "DF5654C030DD3BE900AEA8A2",
+      "product": "Products/ChronaWatchWidgetExtension.appex",
+      "product-type": "app-extension",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME": "WidgetBackground",
+        "CODE_SIGN_ENTITLEMENTS": "ChronaWatchWidgetExtension/ChronaWatchWidgetExtension.entitlements",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "DEVELOPMENT_TEAM": "Z5KR4Q5RMP",
+        "ENABLE_PREVIEWS": "YES",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "ChronaWatchWidgetExtension/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Journey Complications",
+        "INFOPLIST_KEY_NSHumanReadableCopyright": "",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+          "@executable_path/../../Frameworks",
+        ],
+        "LM_SKIP_METADATA_EXTRACTION": "YES",
+        "MARKETING_VERSION": "1.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.marcoterrespersonalteam.chronaapp.watchkitapp.widgets",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "REGISTER_APP_GROUPS": "YES",
         "SDKROOT": "watchos",
         "SKIP_INSTALL": "YES",
         "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
